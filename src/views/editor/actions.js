@@ -17,6 +17,7 @@ import {
 } from '../../core/deckmodel.js';
 import { kindOf } from '../../core/deckkinds.js';
 import { closeMathPopover } from './mathpopover.js';
+import { normalizeDeckFromJson, deckToJsonString } from './jsonvalidate.js';
 
 export function createActions({ state, services, ui, modals, panes, appActions, cleanup }) {
   function commitDeck(nextDeck, opts = {}) {
@@ -167,6 +168,84 @@ export function createActions({ state, services, ui, modals, panes, appActions, 
     services.persistLayoutSettings();
   }
 
+  function syncJsonToDeck() {
+    if (!panes.json) return { ok: true, changed: false, validation: null };
+    const validation = panes.json.validateNow();
+    if (!validation.canSwitchToVisual || !validation.deck) {
+      return { ok: false, changed: false, validation };
+    }
+    const normalized = normalizeDeckFromJson(validation.deck);
+    const curDeck = state.getDeck();
+    const changed = deckToJsonString(normalized) !== deckToJsonString(curDeck);
+    if (changed) {
+      state.history.push(normalized);
+      state.dirty = true;
+    }
+    if (!normalized.items.some(i => i.id === state.activeId)) {
+      state.activeId = normalized.items[0]?.id || null;
+    }
+    for (const it of normalized.items) {
+      if (it?.id && !isBlankNewItem(it)) {
+        state.touchedItems.add(it.id);
+      }
+    }
+    panes.json.markSynced();
+    ui.renderTopbar();
+    return { ok: true, changed, validation };
+  }
+
+  function switchEditorMode(nextMode) {
+    const target = nextMode === 'json' ? 'json' : 'visual';
+    if (state.editorMode === target) return true;
+
+    if (target === 'json') {
+      closeMathPopover();
+      finalizeCurrentItemBeforeLeave();
+      state.editorMode = 'json';
+      state.drawerOpen = false;
+      if (panes.json) {
+        panes.json.loadFromDeck(state.getDeck());
+      }
+      ui.syncResponsive();
+      ui.renderTopbar();
+      if (panes.json) panes.json.focus();
+      return true;
+    }
+
+    // Chuyển từ JSON -> Thủ công: kiểm tra cú pháp & cấu trúc trước khi đồng bộ
+    const synced = syncJsonToDeck();
+    if (!synced.ok) {
+      const reason = synced.validation?.switchBlockReason || 'JSON đang có lỗi cú pháp hoặc cấu trúc.';
+      const errLine = synced.validation?.syntaxError?.line || synced.validation?.diagnostics?.[0]?.line || 1;
+      const errCol = synced.validation?.syntaxError?.column || 1;
+      if (modals?.openJsonSwitchErrorModal) {
+        modals.openJsonSwitchErrorModal({
+          reason,
+          onStayAndFix: () => {
+            if (panes.json) panes.json.jumpToLine(errLine, errCol);
+          },
+          onDiscardAndSwitch: () => {
+            state.editorMode = 'visual';
+            if (panes.json) panes.json.loadFromDeck(state.getDeck());
+            ui.syncResponsive();
+            ui.renderTopbar();
+            ui.syncPanes();
+          },
+        });
+      } else {
+        ui.showToast(reason);
+        if (panes.json) panes.json.jumpToLine(errLine, errCol);
+      }
+      return false;
+    }
+
+    state.editorMode = 'visual';
+    ui.syncResponsive();
+    ui.renderTopbar();
+    ui.syncPanes();
+    return true;
+  }
+
   function performUndo() {
     if (!state.history.canUndo()) return;
     state.history.undo();
@@ -180,7 +259,7 @@ export function createActions({ state, services, ui, modals, panes, appActions, 
     state.dirty = true;
     ui.renderTopbar();
     ui.syncPanes();
-    if (cur && panes.form) {
+    if (state.editorMode !== 'json' && cur && panes.form) {
       panes.form.restoreCursor(cur);
     }
   }
@@ -198,13 +277,25 @@ export function createActions({ state, services, ui, modals, panes, appActions, 
     state.dirty = true;
     ui.renderTopbar();
     ui.syncPanes();
-    if (cur && panes.form) {
+    if (state.editorMode !== 'json' && cur && panes.form) {
       panes.form.restoreCursor(cur);
     }
   }
 
   async function performSave(saveAs = false) {
-    finalizeCurrentItemBeforeLeave();
+    if (state.editorMode === 'json') {
+      const synced = syncJsonToDeck();
+      if (!synced.ok) {
+        const reason = synced.validation?.switchBlockReason || 'JSON đang có lỗi cú pháp, không thể lưu.';
+        const errLine = synced.validation?.syntaxError?.line || synced.validation?.diagnostics?.[0]?.line || 1;
+        const errCol = synced.validation?.syntaxError?.column || 1;
+        ui.showToast('Không thể lưu: ' + reason);
+        if (panes.json) panes.json.jumpToLine(errLine, errCol);
+        return false;
+      }
+    } else {
+      finalizeCurrentItemBeforeLeave();
+    }
     const d = state.getDeck();
     const resolvedKind = kindOf(d);
     const deckToSave = {
@@ -245,8 +336,12 @@ export function createActions({ state, services, ui, modals, panes, appActions, 
     state.lastSavedAt = new Date();
     window.api.deleteDraft?.(deckToSave?.meta?.id);
     ui.renderTopbar();
-    if (panes.list) panes.list.render();
-    if (panes.form) panes.form.updateValidationUI();
+    if (state.editorMode === 'json' && panes.json) {
+      panes.json.loadFromDeck(deckToSave);
+    } else {
+      if (panes.list) panes.list.render();
+      if (panes.form) panes.form.updateValidationUI();
+    }
 
     const updatedAssetsMap = new Map(state.assetsList.map(a => [a.name, a]));
     const incompleteCount = d.items.filter(it => hasError(validateItem(it, { assets: updatedAssetsMap }))).length;
@@ -254,7 +349,10 @@ export function createActions({ state, services, ui, modals, panes, appActions, 
     if (incompleteCount > 0) {
       ui.showToast(`Đã lưu. ${incompleteCount} mục chưa hoàn chỉnh sẽ được bỏ qua khi học.`, {
         actionLabel: 'Xem',
-        onAction: () => panes.list && panes.list.setIncompleteFilter(true),
+        onAction: () => {
+          if (state.editorMode === 'json') switchEditorMode('visual');
+          if (panes.list) panes.list.setIncompleteFilter(true);
+        },
       });
     } else {
       ui.showToast(`Đã lưu "${fileName(res.path)}".`);
@@ -263,14 +361,28 @@ export function createActions({ state, services, ui, modals, panes, appActions, 
   }
 
   function handleTrialStudy() {
-    finalizeCurrentItemBeforeLeave();
+    if (state.editorMode === 'json') {
+      const synced = syncJsonToDeck();
+      if (!synced.ok) {
+        const reason = synced.validation?.switchBlockReason || 'JSON đang có lỗi cú pháp.';
+        const errLine = synced.validation?.syntaxError?.line || synced.validation?.diagnostics?.[0]?.line || 1;
+        const errCol = synced.validation?.syntaxError?.column || 1;
+        ui.showToast('Không thể học thử: ' + reason);
+        if (panes.json) panes.json.jumpToLine(errLine, errCol);
+        return;
+      }
+    } else {
+      finalizeCurrentItemBeforeLeave();
+    }
     const d = state.getDeck();
     const assetsMap = new Map(state.assetsList.map(a => [a.name, a]));
     const validItems = d.items.filter(it => !hasError(validateItem(it, { assets: assetsMap })));
     if (validItems.length === 0) {
       for (const it of d.items) state.touchedItems.add(it.id);
-      if (panes.list) panes.list.render();
-      if (panes.form) panes.form.updateValidationUI();
+      if (state.editorMode !== 'json') {
+        if (panes.list) panes.list.render();
+        if (panes.form) panes.form.updateValidationUI();
+      }
       ui.showToast('Chưa có mục nào hoàn chỉnh để học thử. Hãy bổ sung câu hỏi và đáp án trước.');
       return;
     }
@@ -310,6 +422,12 @@ export function createActions({ state, services, ui, modals, panes, appActions, 
   return {
     commitDeck,
     finalizeCurrentItemBeforeLeave,
+    syncJsonToDeck,
+    switchEditorMode,
+    reloadJsonFromDeck: () => {
+      if (panes.json) panes.json.loadFromDeck(state.getDeck());
+    },
+    syncResponsive: () => ui.syncResponsive(),
     switchActiveItem,
     handleAddLikeCurrent,
     handleAddByType,

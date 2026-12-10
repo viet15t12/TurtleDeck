@@ -5,6 +5,7 @@ import { updateItem } from '../../core/deckmodel.js';
 import { createListPane } from './list.js';
 import { createFormPane } from './form.js';
 import { createPreviewPane } from './preview.js';
+import { createJsonPane } from './jsonpane.js';
 import { createEditorState } from './state.js';
 import { createServices } from './services.js';
 import { createActions } from './actions.js';
@@ -43,6 +44,7 @@ export function renderEditor(root, { entry, initialItemId }, appActions) {
     class: 'editor-col-preview',
     style: `width: ${state.previewWidth}px;`,
   });
+  const jsonColEl = h('section', { class: 'editor-json-view' });
 
   const drawerBackdrop = h('div', {
     class: 'editor-drawer-backdrop',
@@ -53,7 +55,7 @@ export function renderEditor(root, { entry, initialItemId }, appActions) {
   });
 
   // Reference holders
-  const panes = { list: null, form: null, preview: null };
+  const panes = { list: null, form: null, preview: null, json: null };
   let modals = null;
   let actions = null;
   let cleanupShortcuts = null;
@@ -67,6 +69,10 @@ export function renderEditor(root, { entry, initialItemId }, appActions) {
   }
 
   function syncPanes(opts = {}) {
+    if (state.editorMode === 'json') {
+      if (panes.json) panes.json.loadFromDeck(state.getDeck());
+      return;
+    }
     if (panes.list) panes.list.render();
     if (panes.form) panes.form.render();
     if (panes.preview) panes.preview.render(state.getActiveItem(), { immediate: true });
@@ -102,7 +108,8 @@ export function renderEditor(root, { entry, initialItemId }, appActions) {
     leftSplitter,
     formColEl,
     rightSplitter,
-    previewColEl);
+    previewColEl,
+    jsonColEl);
 
   const shellEl = h('div', { class: 'editor-shell' }, topbarEl, bodyEl, toastHost);
 
@@ -112,6 +119,7 @@ export function renderEditor(root, { entry, initialItemId }, appActions) {
     actions: {
       commitDeck: d => actions.commitDeck(d),
       switchActiveItem: (id, o) => actions.switchActiveItem(id, o),
+      syncJsonToDeck: () => actions.syncJsonToDeck(),
     },
     services,
     ui,
@@ -132,7 +140,73 @@ export function renderEditor(root, { entry, initialItemId }, appActions) {
     },
   });
 
-  // 3. Khởi tạo các Pane (List, Form, Preview)
+  // 3. Khởi tạo các Pane (List, Form, Preview, JSON)
+  panes.json = createJsonPane({
+    container: jsonColEl,
+    deckKey: state.deckKey,
+    getDeck: state.getDeck,
+    getAssets: state.getAssets,
+    onDirtyChange: () => {
+      if (!state.dirty) {
+        state.dirty = true;
+        renderTopbar();
+      }
+    },
+    onAddImages: async () => {
+      if (!window.api?.addImages) return;
+      const res = await window.api.addImages(state.deckKey);
+      if (res?.length) {
+        await services.refreshAssets(() => {
+          panes.list?.render();
+          panes.preview?.render(state.getActiveItem(), { immediate: true });
+          panes.json?.refreshAssets();
+        });
+        state.dirty = true;
+        renderTopbar();
+        showToast(`Đã thêm ${res.length} ảnh.`);
+      }
+    },
+    onUploadFile: async file => {
+      const path = await services.uploadImageFile(file, {
+        showToast,
+        onAssetsRefreshed: () => {
+          panes.list?.render();
+          panes.preview?.render(state.getActiveItem(), { immediate: true });
+          panes.json?.refreshAssets();
+        },
+        onMarkDirty: () => {
+          state.dirty = true;
+          renderTopbar();
+        },
+      });
+      if (path) showToast(`Đã tải lên ảnh "${path}".`);
+      return path;
+    },
+    onRemoveAsset: async assetName => {
+      await services.removeAsset(assetName);
+      await services.refreshAssets(() => {
+        panes.list?.render();
+        panes.preview?.render(state.getActiveItem(), { immediate: true });
+        panes.json?.refreshAssets();
+      });
+      state.dirty = true;
+      renderTopbar();
+      showToast('Đã xoá ảnh khỏi bộ thẻ.');
+    },
+    onRemoveUnusedAssets: async unusedNames => {
+      for (const p of unusedNames) await services.removeAsset(p);
+      await services.refreshAssets(() => {
+        panes.list?.render();
+        panes.preview?.render(state.getActiveItem(), { immediate: true });
+        panes.json?.refreshAssets();
+      });
+      state.dirty = true;
+      renderTopbar();
+      showToast(`Đã xoá ${unusedNames.length} ảnh không dùng.`);
+    },
+    showToast,
+  });
+
   panes.preview = createPreviewPane({
     container: previewColEl,
     deckKey: state.deckKey,
@@ -275,7 +349,15 @@ export function renderEditor(root, { entry, initialItemId }, appActions) {
   // Tự lưu nháp Editor mỗi 30 giây khi có thay đổi chưa lưu (Section H)
   draftTimer = setInterval(() => {
     if (state.dirty) {
-      actions.finalizeCurrentItemBeforeLeave();
+      if (state.editorMode === 'json' && panes.json) {
+        const v = panes.json.validateNow();
+        if (v.canSwitchToVisual && v.deck?.meta?.id) {
+          window.api.saveDraft?.(v.deck.meta.id, state.deckKey, panes.json.getText());
+          return;
+        }
+      } else {
+        actions.finalizeCurrentItemBeforeLeave();
+      }
       const d = state.getDeck();
       if (d?.meta?.id) {
         window.api.saveDraft?.(d.meta.id, state.deckKey, JSON.stringify(d, null, 2));
@@ -291,6 +373,9 @@ export function renderEditor(root, { entry, initialItemId }, appActions) {
     if (draftTimer) {
       clearInterval(draftTimer);
       draftTimer = null;
+    }
+    if (panes.json?.dispose) {
+      panes.json.dispose();
     }
   };
 
@@ -318,6 +403,9 @@ export function renderEditor(root, { entry, initialItemId }, appActions) {
   services.refreshAssets(() => {
     panes.list.render();
     panes.preview.render(state.getActiveItem(), { immediate: true });
+    if (state.editorMode === 'json' && panes.json) {
+      panes.json.refreshAssets();
+    }
   });
 }
 

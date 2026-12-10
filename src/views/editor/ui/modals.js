@@ -47,6 +47,37 @@ export function createModalManager({ shellEl, state, actions, services, ui, pane
     shellEl.append(activeModalEl);
   }
 
+  function openJsonSwitchErrorModal({ reason, onStayAndFix, onDiscardAndSwitch }) {
+    closeModal();
+    activeModalEl = h('div', {
+      class: 'modal-backdrop',
+      onclick: ev => { if (ev.target === activeModalEl) closeModal(); },
+    },
+      h('div', { class: 'modal-dialog' },
+        h('h2', null, 'JSON chưa hợp lệ để chuyển chế độ'),
+        h('p', { class: 'muted', style: 'margin: 8px 0 12px;' },
+          'Không thể đồng bộ sang chế độ Thủ công khi JSON đang có lỗi cú pháp hoặc cấu trúc:'),
+        h('div', { class: 'json-modal-error-box' }, reason),
+        h('div', { class: 'toolbar', style: 'justify-content: flex-end; gap: 8px; margin-top: 18px;' },
+          h('button', {
+            type: 'button',
+            class: 'ux-btn danger-hover',
+            onclick: () => {
+              closeModal();
+              if (onDiscardAndSwitch) onDiscardAndSwitch();
+            },
+          }, 'Bỏ thay đổi JSON & chuyển'),
+          h('button', {
+            type: 'button',
+            class: 'ux-btn primary',
+            onclick: () => {
+              closeModal();
+              if (onStayAndFix) onStayAndFix();
+            },
+          }, 'Ở lại sửa JSON'))));
+    shellEl.append(activeModalEl);
+  }
+
   function openConfirmModal({ title, message, confirmLabel, danger, onConfirm }) {
     closeModal();
     activeModalEl = h('div', {
@@ -106,6 +137,15 @@ export function createModalManager({ shellEl, state, actions, services, ui, pane
   }
 
   function openDeckMetaModal() {
+    if (state.editorMode === 'json' && actions.syncJsonToDeck) {
+      const synced = actions.syncJsonToDeck();
+      if (!synced.ok) {
+        ui.showToast('Hãy sửa lỗi cú pháp JSON trước khi chỉnh Thông tin bộ thẻ.');
+        const errLine = synced.validation?.syntaxError?.line || 1;
+        if (panes.json) panes.json.jumpToLine(errLine, synced.validation?.syntaxError?.column || 1);
+        return;
+      }
+    }
     closeModal();
     const d = state.getDeck();
     const meta = d.meta || {};
@@ -239,6 +279,7 @@ export function createModalManager({ shellEl, state, actions, services, ui, pane
       getAssets: state.getAssets,
       refreshAssets: async () => {
         await services.refreshAssets();
+        if (state.editorMode === 'json' && panes.json) panes.json.refreshAssets();
         if (activeModalEl) openImageManager();
       },
       onInsertToActive: state.activeTextareaHelper
@@ -256,6 +297,15 @@ export function createModalManager({ shellEl, state, actions, services, ui, pane
   }
 
   function openBulkImportModal() {
+    if (state.editorMode === 'json' && actions.syncJsonToDeck) {
+      const synced = actions.syncJsonToDeck();
+      if (!synced.ok) {
+        ui.showToast('Hãy sửa lỗi cú pháp JSON trước khi Nhập hàng loạt.');
+        const errLine = synced.validation?.syntaxError?.line || 1;
+        if (panes.json) panes.json.jumpToLine(errLine, synced.validation?.syntaxError?.column || 1);
+        return;
+      }
+    }
     closeModal();
     activeModalEl = renderBulkImportModal({
       deckKey: state.deckKey,
@@ -288,6 +338,7 @@ export function createModalManager({ shellEl, state, actions, services, ui, pane
       ['Tab (trong công thức)', 'Nhảy sang ô trống ▢ kế tiếp'],
       ['Enter / Backspace rỗng (lựa chọn)', 'Thêm lựa chọn mới / xoá lựa chọn trống'],
       ['Ctrl + \\', 'Ẩn / hiện cột Xem trước'],
+      ['Ctrl + Shift + J', 'Chuyển qua lại chế độ Thủ công / JSON'],
       ['Ctrl + /', 'Mở bảng phím tắt này'],
     ];
 
@@ -316,6 +367,7 @@ export function createModalManager({ shellEl, state, actions, services, ui, pane
     closeModal,
     getActiveModal,
     openUnsavedModal,
+    openJsonSwitchErrorModal,
     openConfirmModal,
     openBulkInputModal,
     openDeckMetaModal,

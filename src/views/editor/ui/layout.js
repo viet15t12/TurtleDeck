@@ -2,11 +2,13 @@
 import { h } from '../../dom.js';
 
 export function syncResponsiveClasses({ bodyEl, previewColEl, rightSplitter, state }) {
-  bodyEl.classList.toggle('mobile-show-preview', state.mobileTab === 'preview');
-  bodyEl.classList.toggle('drawer-open', state.drawerOpen);
+  const isJson = state.editorMode === 'json';
+  bodyEl.classList.toggle('mode-json', isJson);
+  bodyEl.classList.toggle('mobile-show-preview', !isJson && state.mobileTab === 'preview');
+  bodyEl.classList.toggle('drawer-open', !isJson && state.drawerOpen);
   previewColEl.classList.toggle('collapsed', state.previewCollapsed);
   if (rightSplitter) {
-    rightSplitter.style.display = state.previewCollapsed ? 'none' : '';
+    rightSplitter.style.display = (isJson || state.previewCollapsed) ? 'none' : '';
   }
 }
 

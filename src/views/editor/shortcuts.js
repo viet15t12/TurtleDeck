@@ -26,6 +26,25 @@ export function registerGlobalShortcuts({ shellEl, state, actions, modals, panes
       return;
     }
 
+    // Ctrl+Shift+J: Chuyển chế độ Thủ công / JSON
+    if (ctrl && ev.shiftKey && key === 'j') {
+      ev.preventDefault();
+      actions.switchEditorMode(state.editorMode === 'json' ? 'visual' : 'json');
+      return;
+    }
+
+    // Ctrl+/: Hiện bảng phím tắt
+    if (ctrl && ev.key === '/') {
+      ev.preventDefault();
+      modals.openShortcutsModal();
+      return;
+    }
+
+    // Trong chế độ JSON, nhường các phím soạn thảo chuẩn (Ctrl+Z, Ctrl+Y, Ctrl+F, Ctrl+D...) cho textarea
+    if (state.editorMode === 'json') {
+      return;
+    }
+
     // Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z: Hoàn tác / Làm lại toàn cục
     if (ctrl && !ev.shiftKey && key === 'z') {
       ev.preventDefault();
@@ -67,13 +86,6 @@ export function registerGlobalShortcuts({ shellEl, state, actions, modals, panes
     if (ctrl && ev.key === '\\') {
       ev.preventDefault();
       actions.togglePreviewCollapse();
-      return;
-    }
-
-    // Ctrl+/: Hiện bảng phím tắt
-    if (ctrl && ev.key === '/') {
-      ev.preventDefault();
-      modals.openShortcutsModal();
       return;
     }
 

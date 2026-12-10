@@ -43,6 +43,7 @@ export function createEditorState({ entry, initialItemId }) {
   let drawerOpen = false; // (khi < 900px)
   let saveMenuOpen = false;
   let editingTitle = false;
+  let editorMode = 'visual'; // 'visual' (mặc định) | 'json'
 
   const state = {
     entry,
@@ -90,6 +91,9 @@ export function createEditorState({ entry, initialItemId }) {
 
     get editingTitle() { return editingTitle; },
     set editingTitle(v) { editingTitle = v; },
+
+    get editorMode() { return editorMode; },
+    set editorMode(v) { editorMode = v === 'json' ? 'json' : 'visual'; },
 
     getDeck() {
       return history.current();

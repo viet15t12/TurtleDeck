@@ -32,8 +32,19 @@ export function renderTopbar(topbarEl, { state, actions, modals }) {
         const val = inp.value.trim();
         state.editingTitle = false;
         if (val && val !== d.meta.title) {
-          const next = { ...d, meta: { ...d.meta, title: val } };
+          if (state.editorMode === 'json' && actions.syncJsonToDeck) {
+            const synced = actions.syncJsonToDeck();
+            if (!synced.ok) {
+              renderTopbar(topbarEl, { state, actions, modals });
+              return;
+            }
+          }
+          const latest = state.getDeck();
+          const next = { ...latest, meta: { ...latest.meta, title: val } };
           actions.commitDeck(next);
+          if (state.editorMode === 'json' && actions.reloadJsonFromDeck) {
+            actions.reloadJsonFromDeck();
+          }
         } else {
           renderTopbar(topbarEl, { state, actions, modals });
         }
@@ -130,10 +141,33 @@ export function renderTopbar(topbarEl, { state, actions, modals }) {
     onclick: () => modals.openDeckMetaModal(),
   }, KINDS[currentKind]?.icon || '📝', kindLabel(currentKind));
 
+  const isJsonMode = state.editorMode === 'json';
+  const modeSwitcher = h('div', {
+    class: 'ux-segmented sm editor-mode-switch',
+    role: 'tablist',
+    'aria-label': 'Chế độ soạn thảo',
+  },
+    h('button', {
+      type: 'button',
+      role: 'tab',
+      'aria-selected': String(!isJsonMode),
+      class: `ux-seg-btn ${!isJsonMode ? 'active' : ''}`,
+      title: 'Chế độ soạn thảo thủ công (mặc định)',
+      onclick: () => actions.switchEditorMode && actions.switchEditorMode('visual'),
+    }, 'Thủ công'),
+    h('button', {
+      type: 'button',
+      role: 'tab',
+      'aria-selected': String(isJsonMode),
+      class: `ux-seg-btn ${isJsonMode ? 'active' : ''}`,
+      title: 'Chỉnh sửa trực tiếp JSON & quản trị hình ảnh (Ctrl+Shift+J)',
+      onclick: () => actions.switchEditorMode && actions.switchEditorMode('json'),
+    }, '{ } JSON'));
+
   setChildren(
     topbarEl,
     h('div', { class: 'editor-topbar-left' },
-      h('button', {
+      !isJsonMode ? h('button', {
         type: 'button',
         class: 'ux-icon-btn editor-drawer-btn',
         title: 'Mở danh sách mục',
@@ -141,7 +175,7 @@ export function renderTopbar(topbarEl, { state, actions, modals }) {
           state.drawerOpen = !state.drawerOpen;
           actions.syncResponsive();
         },
-      }, '☰'),
+      }, '☰') : null,
       h('button', {
         type: 'button',
         class: 'ux-icon-btn',
@@ -153,7 +187,8 @@ export function renderTopbar(topbarEl, { state, actions, modals }) {
       statusNode),
 
     h('div', { class: 'editor-topbar-right' },
-      state.previewCollapsed ? h('button', {
+      modeSwitcher,
+      (!isJsonMode && state.previewCollapsed) ? h('button', {
         type: 'button',
         class: 'ux-btn ghost sm',
         title: 'Hiện lại cột Xem trước (Ctrl+\\)',
