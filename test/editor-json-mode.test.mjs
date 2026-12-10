@@ -6,6 +6,11 @@ import {
   findItemLineInJson,
   deckToJsonString,
 } from '../src/views/editor/jsonvalidate.js';
+import {
+  findJsonMatches,
+  tokenizeJson,
+  highlightJsonHtml,
+} from '../src/views/editor/jsonhighlight.js';
 import { createEditorState } from '../src/views/editor/state.js';
 import { createActions } from '../src/views/editor/actions.js';
 
@@ -202,5 +207,36 @@ test('editor actions: chuyển qua lại Thủ công <-> JSON đồng bộ dữ 
   assert.equal(saveOk, true);
   assert.equal(state.dirty, false);
   assert.ok(savedPayload && JSON.parse(savedPayload).meta.title === 'Lưu từ JSON');
+});
+
+test('jsonhighlight: phân tách token key/string/number/bool/null/brace và escape HTML an toàn', () => {
+  const sample = '{\n  "title": "<script>alert(1)</script>",\n  "count": 42,\n  "ok": true,\n  "empty": null\n}';
+  const tokens = tokenizeJson(sample);
+  const classes = new Set(tokens.map(t => t.cls).filter(Boolean));
+  assert.ok(classes.has('tok-key'));
+  assert.ok(classes.has('tok-str'));
+  assert.ok(classes.has('tok-num'));
+  assert.ok(classes.has('tok-bool'));
+  assert.ok(classes.has('tok-null'));
+  assert.ok(classes.has('tok-brace'));
+  assert.ok(classes.has('tok-punct'));
+
+  const html = highlightJsonHtml(sample);
+  assert.ok(!html.includes('<script>'));
+  assert.ok(html.includes('&lt;script&gt;'));
+  assert.ok(html.includes('<span class="tok-key">"title"</span>'));
+});
+
+test('jsonhighlight: tìm kiếm không phân biệt/có phân biệt hoa thường và đánh dấu active match', () => {
+  const sample = '{\n  "topic": "Việt Bắc",\n  "note": "việt bắc 1947"\n}';
+  const insensitive = findJsonMatches(sample, 'Việt Bắc', { caseSensitive: false });
+  assert.equal(insensitive.length, 2);
+
+  const sensitive = findJsonMatches(sample, 'Việt Bắc', { caseSensitive: true });
+  assert.equal(sensitive.length, 1);
+
+  const html = highlightJsonHtml(sample, { matches: insensitive, activeMatchIndex: 1 });
+  assert.ok(html.includes('<mark class="json-find-hit">Việt Bắc</mark>'));
+  assert.ok(html.includes('<mark class="json-find-hit active">việt bắc</mark>'));
 });
 

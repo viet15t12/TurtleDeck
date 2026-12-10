@@ -3,6 +3,7 @@
 import { h } from '../../dom.js';
 import { assetUrl } from '../../../core/richtext.js';
 import { speak } from '../../../tts.js';
+import { playSfx } from '../../../sfx.js';
 import { richEl } from '../answer-chips.js';
 
 export function renderFlashcardQuestion(ctx, q) {
@@ -20,6 +21,7 @@ export function renderFlashcardQuestion(ctx, q) {
         onclick: () => {
           if (!session.cardFlipped && !session.submitted) {
             session.cardFlipped = true;
+            playSfx('flip');
             render();
           }
         },

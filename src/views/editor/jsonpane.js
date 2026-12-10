@@ -8,6 +8,7 @@ import {
   offsetToLineCol,
   lineColToOffset,
 } from './jsonvalidate.js';
+import { findJsonMatches, highlightJsonHtml } from './jsonhighlight.js';
 
 export function createJsonPane({
   container,
@@ -28,8 +29,17 @@ export function createJsonPane({
   let assetsPanelOpen = typeof window === 'undefined' ? true : window.innerWidth >= 1024;
   let assetSearch = '';
 
+  // Trạng thái thanh tìm kiếm Ctrl+F
+  let findOpen = false;
+  let findQuery = '';
+  let findCaseSensitive = false;
+  let findMatches = [];
+  let activeMatchIndex = -1;
+
   const toolbarHost = h('div', { class: 'json-pane-toolbar' });
   const gutterEl = h('div', { class: 'json-gutter', 'aria-hidden': 'true' });
+  const highlightCodeEl = h('code', { class: 'json-highlight-code' });
+  const highlightPreEl = h('pre', { class: 'json-highlight', 'aria-hidden': 'true' }, highlightCodeEl);
   const textareaEl = h('textarea', {
     class: 'json-textarea',
     spellcheck: 'false',
@@ -39,10 +49,70 @@ export function createJsonPane({
     wrap: 'off',
     'aria-label': 'Trình soạn thảo JSON bộ thẻ',
   });
+
+  // Thanh tìm kiếm nổi (Ctrl+F)
+  const findInputEl = h('input', {
+    type: 'text',
+    class: 'json-find-input',
+    placeholder: 'Tìm trong JSON…',
+    'aria-label': 'Tìm trong JSON',
+    oninput: ev => {
+      findQuery = ev.target.value;
+      recomputeFindMatches({ jumpToNearest: true });
+    },
+    onkeydown: ev => {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        navigateFindMatch(ev.shiftKey ? -1 : 1, { selectInTextarea: false });
+      } else if (ev.key === 'Escape') {
+        ev.preventDefault();
+        closeFindBar();
+      } else if (ev.key === 'F3') {
+        ev.preventDefault();
+        navigateFindMatch(ev.shiftKey ? -1 : 1, { selectInTextarea: false });
+      }
+    },
+  });
+  const findCountEl = h('span', { class: 'json-find-count' }, '');
+  const findCaseBtn = h('button', {
+    type: 'button',
+    class: 'ux-icon-btn json-find-opt',
+    title: 'Phân biệt chữ hoa / chữ thường',
+    onclick: () => {
+      findCaseSensitive = !findCaseSensitive;
+      findCaseBtn.classList.toggle('active', findCaseSensitive);
+      recomputeFindMatches({ jumpToNearest: true });
+      findInputEl.focus();
+    },
+  }, 'Aa');
+  const findBarEl = h('div', { class: 'json-find-bar', hidden: true },
+    findInputEl,
+    findCountEl,
+    findCaseBtn,
+    h('button', {
+      type: 'button',
+      class: 'ux-icon-btn',
+      title: 'Kết quả trước (Shift+Enter)',
+      onclick: () => navigateFindMatch(-1, { selectInTextarea: false }),
+    }, '↑'),
+    h('button', {
+      type: 'button',
+      class: 'ux-icon-btn',
+      title: 'Kết quả tiếp theo (Enter)',
+      onclick: () => navigateFindMatch(1, { selectInTextarea: false }),
+    }, '↓'),
+    h('button', {
+      type: 'button',
+      class: 'ux-icon-btn',
+      title: 'Đóng tìm kiếm (Esc)',
+      onclick: () => closeFindBar(),
+    }, '✕'));
+
+  const codeStageEl = h('div', { class: 'json-code-stage' }, highlightPreEl, textareaEl);
   const diagnosticsHost = h('div', { class: 'json-diagnostics' });
   const assetsColEl = h('aside', { class: 'json-assets-col' });
 
-  const codeWrapEl = h('div', { class: 'json-code-wrap' }, gutterEl, textareaEl);
+  const codeWrapEl = h('div', { class: 'json-code-wrap' }, gutterEl, codeStageEl, findBarEl);
   const editorColEl = h('div', { class: 'json-editor-col' }, codeWrapEl, diagnosticsHost);
   const bodyEl = h('div', { class: 'json-pane-body' }, editorColEl, assetsColEl);
 
@@ -65,6 +135,129 @@ export function createJsonPane({
     if (posEl) posEl.textContent = `Dòng ${cursorLine}, Cột ${cursorCol}`;
   }
 
+  function syncScroll() {
+    gutterEl.scrollTop = textareaEl.scrollTop;
+    highlightPreEl.scrollTop = textareaEl.scrollTop;
+    highlightPreEl.scrollLeft = textareaEl.scrollLeft;
+  }
+
+  function renderHighlight() {
+    highlightCodeEl.innerHTML = highlightJsonHtml(textareaEl.value, {
+      matches: findOpen ? findMatches : [],
+      activeMatchIndex: findOpen ? activeMatchIndex : -1,
+    });
+    syncScroll();
+  }
+
+  function scrollToOffset(offset, { focusTextarea = false, selEnd = offset } = {}) {
+    const src = textareaEl.value;
+    const lc = offsetToLineCol(src, offset);
+    if (focusTextarea) {
+      textareaEl.focus();
+      try {
+        textareaEl.setSelectionRange(offset, selEnd);
+      } catch {
+        // Bỏ qua
+      }
+    }
+    const lineHeight = parseFloat(getComputedStyle(textareaEl).lineHeight) || 20;
+    const visibleLines = Math.max(4, Math.floor((textareaEl.clientHeight || 300) / lineHeight));
+    const targetTop = Math.max(0, (lc.line - Math.floor(visibleLines / 3)) * lineHeight);
+    textareaEl.scrollTop = targetTop;
+
+    // Cuộn ngang nếu cột nằm ngoài khung nhìn
+    const charWidth = 7.8;
+    const colX = Math.max(0, (lc.column - 1) * charWidth);
+    const viewW = textareaEl.clientWidth || 600;
+    if (colX < textareaEl.scrollLeft || colX > textareaEl.scrollLeft + viewW - 80) {
+      textareaEl.scrollLeft = Math.max(0, colX - Math.floor(viewW / 3));
+    }
+    syncScroll();
+  }
+
+  function updateFindCounterUI() {
+    if (!findQuery) {
+      findCountEl.textContent = '';
+      findCountEl.classList.remove('no-match');
+      return;
+    }
+    if (findMatches.length === 0) {
+      findCountEl.textContent = '0 / 0';
+      findCountEl.classList.add('no-match');
+    } else {
+      findCountEl.textContent = `${activeMatchIndex + 1} / ${findMatches.length}`;
+      findCountEl.classList.remove('no-match');
+    }
+  }
+
+  function recomputeFindMatches({ jumpToNearest = false } = {}) {
+    if (!findOpen || !findQuery) {
+      findMatches = [];
+      activeMatchIndex = -1;
+      updateFindCounterUI();
+      renderHighlight();
+      return;
+    }
+    findMatches = findJsonMatches(textareaEl.value, findQuery, { caseSensitive: findCaseSensitive });
+    if (findMatches.length === 0) {
+      activeMatchIndex = -1;
+    } else if (jumpToNearest) {
+      const caret = typeof textareaEl.selectionStart === 'number' ? textareaEl.selectionStart : 0;
+      const idx = findMatches.findIndex(m => m.start >= caret);
+      activeMatchIndex = idx !== -1 ? idx : 0;
+      const hit = findMatches[activeMatchIndex];
+      scrollToOffset(hit.start, { focusTextarea: false });
+    } else if (activeMatchIndex < 0 || activeMatchIndex >= findMatches.length) {
+      activeMatchIndex = 0;
+    }
+    updateFindCounterUI();
+    renderHighlight();
+  }
+
+  function navigateFindMatch(delta = 1, { selectInTextarea = true } = {}) {
+    if (!findOpen) {
+      openFindBar();
+      return;
+    }
+    if (findMatches.length === 0) {
+      recomputeFindMatches({ jumpToNearest: true });
+      return;
+    }
+    activeMatchIndex = (activeMatchIndex + delta + findMatches.length) % findMatches.length;
+    const hit = findMatches[activeMatchIndex];
+    updateFindCounterUI();
+    renderHighlight();
+    scrollToOffset(hit.start, { focusTextarea: selectInTextarea, selEnd: hit.end });
+  }
+
+  function openFindBar() {
+    findOpen = true;
+    findBarEl.hidden = false;
+    // Nếu đang bôi đen 1 đoạn text ngắn (không xuống dòng) trong textarea -> điền sẵn vào ô tìm kiếm
+    const start = textareaEl.selectionStart;
+    const end = textareaEl.selectionEnd;
+    if (typeof start === 'number' && typeof end === 'number' && end > start && end - start <= 120) {
+      const sel = textareaEl.value.slice(start, end);
+      if (!sel.includes('\n')) {
+        findQuery = sel;
+        findInputEl.value = sel;
+      }
+    }
+    recomputeFindMatches({ jumpToNearest: true });
+    queueMicrotask(() => {
+      findInputEl.focus();
+      findInputEl.select();
+    });
+  }
+
+  function closeFindBar() {
+    if (!findOpen) return;
+    findOpen = false;
+    findBarEl.hidden = true;
+    renderHighlight();
+    textareaEl.focus();
+  }
+
   function renderGutter() {
     const lines = textareaEl.value.split('\n').length;
     const errorLines = new Set();
@@ -85,22 +278,13 @@ export function createJsonPane({
       frag.appendChild(div);
     }
     gutterEl.replaceChildren(frag);
-    gutterEl.scrollTop = textareaEl.scrollTop;
+    syncScroll();
   }
 
   function jumpToLine(line, column = 1) {
     const src = textareaEl.value;
     const offset = lineColToOffset(src, line, column);
-    textareaEl.focus();
-    try {
-      textareaEl.setSelectionRange(offset, offset);
-    } catch {
-      // Bỏ qua nếu trình duyệt không hỗ trợ
-    }
-    const lineHeight = parseFloat(getComputedStyle(textareaEl).lineHeight) || 20;
-    const targetTop = Math.max(0, (Math.max(1, line) - 4) * lineHeight);
-    textareaEl.scrollTop = targetTop;
-    gutterEl.scrollTop = targetTop;
+    scrollToOffset(offset, { focusTextarea: true, selEnd: offset });
     updateCursorInfo();
   }
 
@@ -185,6 +369,12 @@ export function createJsonPane({
         h('span', { class: 'json-meta-info json-cursor-pos' }, `Dòng ${cursorLine}, Cột ${cursorCol}`),
         itemCount !== null ? h('span', { class: 'json-meta-info' }, `${itemCount} mục`) : null),
       h('div', { class: 'json-toolbar-right' },
+        h('button', {
+          type: 'button',
+          class: `ux-btn ghost sm ${findOpen ? 'active-toggle' : ''}`,
+          title: 'Tìm kiếm trong JSON (Ctrl+F)',
+          onclick: () => openFindBar(),
+        }, '🔍 Tìm'),
         h('button', {
           type: 'button',
           class: 'ux-btn ghost sm',
@@ -432,7 +622,7 @@ export function createJsonPane({
     }
 
     renderAssetsListOnly();
-    assetsColEl.replaceChildren(head, actionsBar, searchBox, listEl);
+    assetsColEl.replaceChildren(...[head, actionsBar, searchBox, listEl].filter(Boolean));
   }
 
   // Hỗ trợ kéo thả ảnh trực tiếp vào bảng Quản trị hình ảnh
@@ -459,6 +649,13 @@ export function createJsonPane({
     if (lastValidation.syntaxError) {
       diagnosticsExpanded = true;
     }
+    if (findOpen && findQuery) {
+      findMatches = findJsonMatches(textareaEl.value, findQuery, { caseSensitive: findCaseSensitive });
+      if (findMatches.length === 0) activeMatchIndex = -1;
+      else if (activeMatchIndex < 0 || activeMatchIndex >= findMatches.length) activeMatchIndex = 0;
+      updateFindCounterUI();
+    }
+    renderHighlight();
     renderGutter();
     renderToolbar();
     renderDiagnostics();
@@ -468,6 +665,13 @@ export function createJsonPane({
 
   function handleTextInput() {
     updateCursorInfo();
+    if (findOpen && findQuery) {
+      findMatches = findJsonMatches(textareaEl.value, findQuery, { caseSensitive: findCaseSensitive });
+      if (findMatches.length === 0) activeMatchIndex = -1;
+      else if (activeMatchIndex < 0 || activeMatchIndex >= findMatches.length) activeMatchIndex = 0;
+      updateFindCounterUI();
+    }
+    renderHighlight();
     renderGutter();
     if (onDirtyChange) onDirtyChange();
     if (debounceTimer) clearTimeout(debounceTimer);
@@ -478,9 +682,7 @@ export function createJsonPane({
   }
 
   textareaEl.addEventListener('input', handleTextInput);
-  textareaEl.addEventListener('scroll', () => {
-    gutterEl.scrollTop = textareaEl.scrollTop;
-  });
+  textareaEl.addEventListener('scroll', syncScroll);
   textareaEl.addEventListener('keyup', updateCursorInfo);
   textareaEl.addEventListener('click', updateCursorInfo);
   textareaEl.addEventListener('keydown', ev => {
@@ -530,6 +732,11 @@ export function createJsonPane({
     },
     validateNow,
     jumpToLine,
+    openFindBar,
+    closeFindBar,
+    isFindBarOpen() {
+      return findOpen;
+    },
     refreshAssets() {
       validateNow();
     },

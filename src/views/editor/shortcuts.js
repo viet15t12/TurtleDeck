@@ -40,8 +40,18 @@ export function registerGlobalShortcuts({ shellEl, state, actions, modals, panes
       return;
     }
 
-    // Trong chế độ JSON, nhường các phím soạn thảo chuẩn (Ctrl+Z, Ctrl+Y, Ctrl+F, Ctrl+D...) cho textarea
+    // Trong chế độ JSON: hỗ trợ Ctrl+F (tìm kiếm) và Esc (đóng thanh tìm kiếm), còn lại nhường cho textarea
     if (state.editorMode === 'json') {
+      if (ctrl && !ev.shiftKey && key === 'f') {
+        ev.preventDefault();
+        panes.json?.openFindBar?.();
+        return;
+      }
+      if (ev.key === 'Escape' && panes.json?.isFindBarOpen?.()) {
+        ev.preventDefault();
+        panes.json.closeFindBar();
+        return;
+      }
       return;
     }
 

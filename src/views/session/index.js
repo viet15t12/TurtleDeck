@@ -14,6 +14,7 @@ import { createQuestions } from './build-questions.js';
 import { renderEmptySession } from './empty-view.js';
 import { createSessionState, resetForQuestion } from './session-state.js';
 import { submitCurrentQuestion, overrideAsCorrect } from './submit.js';
+import { playSfx } from '../../sfx.js';
 import { getItemMeta, setItemStarred, setItemNote } from './item-meta.js';
 import { createKeyHandler } from './keyboard.js';
 import { renderSegmentedProgressBar } from './progress-bar.js';
@@ -157,6 +158,15 @@ export function renderSession(root, { entry, config = {}, progress, settings, on
       },
       explicitRating
     );
+    if (session.submitted && session.grade) {
+      if (session.grade.ok) {
+        session.sfxStreak = (session.sfxStreak || 0) + 1;
+        playSfx('correct', { streak: session.sfxStreak });
+      } else {
+        session.sfxStreak = 0;
+        playSfx('wrong');
+      }
+    }
     render();
   }
 
@@ -197,6 +207,7 @@ export function renderSession(root, { entry, config = {}, progress, settings, on
       render();
     } else {
       session.index = session.questions.length; // Chuyển sang màn hình kết quả
+      playSfx('complete');
       render();
     }
   }

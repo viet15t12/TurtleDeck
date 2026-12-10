@@ -1371,22 +1371,205 @@ button.json-status-pill {
   font-weight: 600;
 }
 
-.json-textarea {
+.json-code-stage {
   flex: 1;
   min-width: 0;
   min-height: 0;
-  border: 0;
-  outline: none;
-  resize: none;
-  padding: 12px 16px;
+  position: relative;
+  overflow: hidden;
   background: var(--c-surface);
-  color: var(--c-text);
+}
+
+.json-highlight,
+.json-textarea {
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 20px;
+  padding: 12px 16px;
   tab-size: 2;
   white-space: pre;
+  letter-spacing: normal;
+  word-spacing: normal;
+  font-variant-ligatures: none;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+}
+
+.json-highlight {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--c-text);
+  background: transparent;
+}
+
+.json-highlight-code {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.json-textarea {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--c-text);
   overflow: auto;
+}
+
+.json-textarea::selection {
+  background: rgba(0, 113, 227, 0.28);
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme="dark"] .json-textarea::selection {
+  background: rgba(56, 139, 253, 0.38);
+}
+
+/* Bảng màu tô cú pháp JSON kiểu VS Code Light+ / Dark+ (giữ font-weight đồng nhất để con trỏ khớp tuyệt đối) */
+.json-highlight .tok-key {
+  color: #0451a5;
+}
+
+.json-highlight .tok-str {
+  color: #a31515;
+}
+
+.json-highlight .tok-num {
+  color: #098658;
+}
+
+.json-highlight .tok-bool,
+.json-highlight .tok-null {
+  color: #0000ff;
+}
+
+.json-highlight .tok-brace {
+  color: #af00db;
+}
+
+.json-highlight .tok-punct {
+  color: #6e7781;
+}
+
+[data-theme="dark"] .json-highlight .tok-key {
+  color: #9cdcfe;
+}
+
+[data-theme="dark"] .json-highlight .tok-str {
+  color: #ce9178;
+}
+
+[data-theme="dark"] .json-highlight .tok-num {
+  color: #b5cea8;
+}
+
+[data-theme="dark"] .json-highlight .tok-bool,
+[data-theme="dark"] .json-highlight .tok-null {
+  color: #569cd6;
+}
+
+[data-theme="dark"] .json-highlight .tok-brace {
+  color: #ffd700;
+}
+
+[data-theme="dark"] .json-highlight .tok-punct {
+  color: #8b949e;
+}
+
+/* Đánh dấu kết quả tìm kiếm (Ctrl+F) */
+.json-highlight .json-find-hit {
+  background: rgba(255, 196, 0, 0.34);
+  color: inherit;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(255, 179, 0, 0.45);
+}
+
+.json-highlight .json-find-hit.active {
+  background: rgba(255, 149, 0, 0.72);
+  box-shadow: 0 0 0 1.5px #ff9500;
+}
+
+[data-theme="dark"] .json-highlight .json-find-hit {
+  background: rgba(234, 179, 8, 0.32);
+  box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.5);
+}
+
+[data-theme="dark"] .json-highlight .json-find-hit.active {
+  background: rgba(249, 115, 22, 0.75);
+  box-shadow: 0 0 0 1.5px #fb923c;
+}
+
+/* Thanh tìm kiếm nổi kiểu VS Code (Ctrl+F) */
+.json-find-bar {
+  position: absolute;
+  top: 10px;
+  right: 18px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border-strong);
+  box-shadow: var(--shadow-lg);
+}
+
+.json-find-bar[hidden] {
+  display: none !important;
+}
+
+.json-find-input {
+  width: 210px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--c-surface-2);
+  color: var(--c-text);
+  font-size: var(--fs-xs);
+  outline: none;
+}
+
+.json-find-input:focus {
+  border-color: var(--c-primary);
+  box-shadow: var(--focus-ring);
+}
+
+.json-find-count {
+  min-width: 48px;
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+  font-variant-numeric: tabular-nums;
+  padding: 0 4px;
+}
+
+.json-find-count.no-match {
+  color: var(--c-danger);
+  font-weight: 600;
+}
+
+.json-find-opt {
+  font-family: var(--font-mono);
+  font-size: 11px !important;
+  font-weight: 700;
+}
+
+.json-find-opt.active {
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+  border-color: rgba(0, 113, 227, 0.4);
 }
 
 /* ── Bảng chẩn đoán cú pháp & cấu trúc ──────────────────────────────────── */

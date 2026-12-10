@@ -1,6 +1,7 @@
 // src/app.js — Điểm vào chính của renderer: khởi tạo trạng thái, router, IPC events và bootstrap UI
 
 import { setLearnSteps } from './core/srs.js';
+import { configureSfx } from './sfx.js';
 import { fileName } from './views/dom.js';
 import { notify } from './views/notify.js';
 import { initGlobalShortcuts } from './shortcuts.js';
@@ -38,6 +39,10 @@ async function init() {
   if (loadedSettings && typeof loadedSettings === 'object') {
     state.settings = { ...state.settings, ...loadedSettings };
     setLearnSteps(state.settings.learnSteps);
+    configureSfx({
+      enabled: state.settings.soundEffects !== false,
+      volume: typeof state.settings.soundVolume === 'number' ? state.settings.soundVolume : 0.8,
+    });
   }
 
   if (loadedProgress && typeof loadedProgress === 'object') {

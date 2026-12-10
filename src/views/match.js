@@ -8,6 +8,7 @@ import {
   formatMatchTime,
 } from '../core/matchgame.js';
 import { renderInlineMarkdown } from '../core/richtext.js';
+import { playSfx } from '../sfx.js';
 
 let activeMatchCleanup = null;
 
@@ -28,6 +29,7 @@ export function renderMatch(root, { entry, progress = {}, onRecordMatch = () => 
   let selectedTile = null;
   let isChecking = false;
   let matchedCount = 0;
+  let streak = 0;
   let timerId = null;
   let startTime = Date.now();
   let elapsedMs = 0;
@@ -97,6 +99,7 @@ export function renderMatch(root, { entry, progress = {}, onRecordMatch = () => 
       selectedTile = card;
       card.selected = true;
       el.classList.add('selected');
+      playSfx('select');
       return;
     }
 
@@ -112,11 +115,16 @@ export function renderMatch(root, { entry, progress = {}, onRecordMatch = () => 
       el.classList.add('matched');
       selectedTile = null;
       matchedCount++;
+      streak++;
 
       if (matchedCount >= game.pairsCount) {
         onGameWon();
+      } else {
+        playSfx('match', { streak });
       }
     } else {
+      streak = 0;
+      playSfx('wrong');
       isChecking = true;
       el.classList.add('mismatch');
       firstEl.classList.add('mismatch');
@@ -133,6 +141,7 @@ export function renderMatch(root, { entry, progress = {}, onRecordMatch = () => 
 
   function onGameWon() {
     stopTimer();
+    playSfx('complete');
     const finalElapsed = Date.now() - startTime;
     const recResult = updateMatchRecord(progress, deckId, finalElapsed);
     onRecordMatch(recResult);
@@ -151,6 +160,7 @@ export function renderMatch(root, { entry, progress = {}, onRecordMatch = () => 
           onclick: () => {
             game = createMatchGame(deck, { maxPairs: 6 });
             matchedCount = 0;
+            streak = 0;
             selectedTile = null;
             gridEl.style.display = 'grid';
             winScreen.remove();

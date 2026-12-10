@@ -9,6 +9,8 @@ export interface SettingsFormState {
   stepsVal: string;
   ttsLangVal: string;
   ttsVoiceNameVal: string;
+  soundEffectsVal?: boolean;
+  soundVolumeVal?: number;
   themeVal: string;
   libraryDirVal: string;
 }
@@ -25,6 +27,11 @@ export function fromSettings(settings?: Settings): SettingsFormState {
       : DEFAULT_LEARN_STEPS.join(', ');
   const ttsLangVal = settings?.ttsLang || 'en-US';
   const ttsVoiceNameVal = settings?.ttsVoiceName || '';
+  const soundEffectsVal = settings?.soundEffects !== false;
+  const soundVolumeVal =
+    typeof settings?.soundVolume === 'number' && Number.isFinite(settings.soundVolume)
+      ? Math.max(0, Math.min(1, settings.soundVolume))
+      : 0.8;
   const themeVal =
     settings?.theme ||
     (typeof localStorage !== 'undefined' ? localStorage.getItem('studyapp_theme') || 'system' : 'system');
@@ -35,6 +42,8 @@ export function fromSettings(settings?: Settings): SettingsFormState {
     stepsVal,
     ttsLangVal,
     ttsVoiceNameVal,
+    soundEffectsVal,
+    soundVolumeVal,
     themeVal,
     libraryDirVal,
   };
@@ -67,6 +76,8 @@ export function validateSettingsForm(form: SettingsFormState): ValidationResult 
       learnSteps: cleanSteps,
       ttsLang: form.ttsLangVal,
       ttsVoiceName: form.ttsVoiceNameVal,
+      soundEffects: form.soundEffectsVal !== false,
+      soundVolume: Math.max(0, Math.min(1, Number(form.soundVolumeVal ?? 0.8))),
       theme: form.themeVal as any,
       libraryDir: form.libraryDirVal,
     },

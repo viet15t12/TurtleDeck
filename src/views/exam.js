@@ -3,6 +3,7 @@ import { h } from './dom.js';
 import { createExam, gradeExam, applyExamWrongToSRS } from '../core/exam.js';
 import { createTimer } from './components/timer.js';
 import { renderMarkdown } from '../core/richtext.js';
+import { playSfx } from '../sfx.js';
 
 export function renderExam(root, { entry, config = {}, progress = {}, onSaveProgress = () => {} }, actions) {
   root.innerHTML = '';
@@ -20,6 +21,7 @@ export function renderExam(root, { entry, config = {}, progress = {}, onSaveProg
   function onSubmit() {
     if (timer) timer.stop();
     const result = gradeExam(exam);
+    playSfx(result.passed ? 'complete' : 'fail');
     renderResultView(result);
   }
 

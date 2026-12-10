@@ -9,6 +9,7 @@ import {
 } from '../core/learnplanner.js';
 import { renderMarkdown, renderInlineMarkdown } from '../core/richtext.js';
 import { gradeText, gradeChoices } from '../core/grader.js';
+import { playSfx } from '../sfx.js';
 
 const STAGE_LABELS = {
   preview: 'Xem trước',
@@ -160,7 +161,16 @@ export function renderLearn(root, { entry, progress = {}, onSaveProgress = () =>
     page.append(cardEl);
   }
 
+  let learnStreak = 0;
+
   function onAnswer(isCorrect, userAns, correctAns) {
+    if (isCorrect) {
+      learnStreak++;
+      playSfx('correct', { streak: learnStreak });
+    } else {
+      learnStreak = 0;
+      playSfx('wrong');
+    }
     page.querySelector('.learn-card')?.remove();
 
     const nxt = nextStage(currentEntry, isCorrect);
@@ -194,6 +204,7 @@ export function renderLearn(root, { entry, progress = {}, onSaveProgress = () =>
   }
 
   function renderCompletedView() {
+    playSfx('complete');
     const done = h('div', { class: 'match-gameover' },
       h('div', { class: 'match-gameover-icon' }, '🏆'),
       h('h2', null, 'Chúc mừng bạn!'),

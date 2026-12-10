@@ -2,6 +2,7 @@
 
 import { h } from '../dom.js';
 import { RATING, previewIntervalLabel } from '../../core/srs.js';
+import { playSfx } from '../../sfx.js';
 
 export function renderActionsRow(ctx, q) {
   const { session, render, submitCurrent, nextQuestion, currentCardState, learnSteps } = ctx;
@@ -23,6 +24,7 @@ export function renderActionsRow(ctx, q) {
               class: 'ux-btn primary flashcard-reveal-btn',
               onclick: () => {
                 session.cardFlipped = true;
+                playSfx('flip');
                 render();
               },
             },

@@ -1,6 +1,7 @@
 // src/app/actions/settings.js — Các action lưu cài đặt và đặt lại tiến trình SRS
 
 import { setLearnSteps, clearProgress } from '../../core/srs.js';
+import { configureSfx } from '../../sfx.js';
 import { notify } from '../../views/notify.js';
 import { render } from '../runtime.js';
 
@@ -29,6 +30,10 @@ export function settingsActions({ state }) {
       }
       state.settings = r?.settings || { ...state.settings, ...patch };
       setLearnSteps(state.settings.learnSteps);
+      configureSfx({
+        enabled: state.settings.soundEffects !== false,
+        volume: typeof state.settings.soundVolume === 'number' ? state.settings.soundVolume : 0.8,
+      });
       notify('Đã lưu cài đặt thành công.', 'success');
       state.route = { name: 'home' };
       render();

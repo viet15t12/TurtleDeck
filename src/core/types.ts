@@ -72,6 +72,8 @@ export interface Settings {
   learnSteps: number[];
   ttsLang?: string;
   ttsVoiceName?: string;
+  soundEffects?: boolean;
+  soundVolume?: number;
   theme?: 'system' | 'light' | 'dark';
   libraryDir?: string;
 }

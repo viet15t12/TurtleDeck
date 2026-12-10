@@ -41,7 +41,7 @@ for (const f of fs.readdirSync('src/core')) {
 }
 
 // Copy renderer static assets to dist/
-const staticFiles = ['index.html', 'shortcuts.js', 'theme-init.js', 'tts.js', 'styles.css'];
+const staticFiles = ['index.html', 'shortcuts.js', 'theme-init.js', 'tts.js', 'sfx.js', 'styles.css'];
 for (const f of staticFiles) {
   const srcPath = path.join('src', f);
   if (fs.existsSync(srcPath)) {

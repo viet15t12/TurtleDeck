@@ -5,6 +5,7 @@ import { fromSettings, validateSettingsForm } from './form-state.js';
 import { createAppearanceSection } from './sections/appearance.js';
 import { createLearningSection } from './sections/learning.js';
 import { createTtsSection } from './sections/tts.js';
+import { createSoundSection } from './sections/sound.js';
 import { createBackupSection } from './sections/backup.js';
 import { createResetProgressSection } from './sections/reset-progress.js';
 
@@ -37,6 +38,7 @@ export function renderSettings(root, { settings, progress, entries }, actions) {
     onCancel: actions.home,
   });
   const ttsSection = createTtsSection({ form });
+  const soundSection = createSoundSection({ form });
   const backupSection = createBackupSection({
     actions,
     onReloadProgress: newProg => {
@@ -50,6 +52,7 @@ export function renderSettings(root, { settings, progress, entries }, actions) {
     appearanceSection.reset();
     learningSection.reset();
     ttsSection.reset();
+    soundSection.reset();
     showError('');
   }
 
@@ -74,6 +77,7 @@ export function renderSettings(root, { settings, progress, entries }, actions) {
     appearanceSection.element,
     learningSection.element,
     ttsSection.element,
+    soundSection.element,
     backupSection.element,
     resetProgressSection.element
   );

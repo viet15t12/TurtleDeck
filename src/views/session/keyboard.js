@@ -1,6 +1,7 @@
 // src/views/session/keyboard.js — Trình xử lý phím tắt theo từng dạng câu hỏi trong phiên học
 
 import { RATING } from '../../core/srs.js';
+import { playSfx } from '../../sfx.js';
 import { speak } from '../../tts.js';
 
 export function createKeyHandler(ctx) {
@@ -81,6 +82,7 @@ export function createKeyHandler(ctx) {
       if (ev.code === 'Space' || ev.key === ' ' || ev.key === 'Enter') {
         ev.preventDefault();
         session.cardFlipped = true;
+        playSfx('flip');
         render();
       }
     } else {

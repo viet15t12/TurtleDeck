@@ -19,6 +19,8 @@ export const state: AppState = {
     decks: [],
     newCardsPerDay: DEFAULT_NEW_CARDS_PER_DAY,
     learnSteps: [...DEFAULT_LEARN_STEPS],
+    soundEffects: true,
+    soundVolume: 0.8,
   },
   progress: {
     version: 1,
