@@ -10,6 +10,7 @@ import {
 import { renderMarkdown, renderInlineMarkdown } from '../core/richtext.js';
 import { gradeText, gradeChoices } from '../core/grader.js';
 import { playSfx } from '../sfx.js';
+import { formatQuestionForCopy, copyTextToClipboard } from '../core/copyquestion.js';
 
 const STAGE_LABELS = {
   preview: 'Xem trước',
@@ -78,10 +79,29 @@ export function renderLearn(root, { entry, progress = {}, onSaveProgress = () =>
 
   function renderQuestionCard() {
     const stageKey = currentQ.stage || 'preview';
+    const copyBtn = h('button', {
+      type: 'button',
+      class: 'ux-btn xs ghost',
+      title: 'Sao chép câu hỏi theo định dạng',
+      onclick: async () => {
+        const text = formatQuestionForCopy(currentQ, { includeAnswer: stageKey === 'preview' });
+        if (await copyTextToClipboard(text)) {
+          playSfx('select');
+          copyBtn.textContent = '✓ Đã sao chép';
+          setTimeout(() => {
+            if (copyBtn.isConnected) copyBtn.textContent = '📋 Sao chép';
+          }, 1400);
+        }
+      },
+    }, '📋 Sao chép');
+
     const cardEl = h('div', { class: 'learn-card' },
-      h('div', { style: 'display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;' },
+      h('div', { style: 'display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 20px;' },
         h('span', { class: 'learn-stage-badge' }, STAGE_LABELS[stageKey] || stageKey),
-        h('span', { class: 'muted', style: 'font-size: 13px;' }, `Bậc ${currentEntry.mastery + 1} / ${currentEntry.stages.length}`)
+        h('div', { style: 'display: flex; align-items: center; gap: 8px;' },
+          copyBtn,
+          h('span', { class: 'muted', style: 'font-size: 13px;' }, `Bậc ${currentEntry.mastery + 1} / ${currentEntry.stages.length}`)
+        )
       )
     );
 

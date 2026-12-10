@@ -4,6 +4,7 @@ import { createExam, gradeExam, applyExamWrongToSRS } from '../core/exam.js';
 import { createTimer } from './components/timer.js';
 import { renderMarkdown } from '../core/richtext.js';
 import { playSfx } from '../sfx.js';
+import { formatQuestionForCopy, copyTextToClipboard } from '../core/copyquestion.js';
 
 export function renderExam(root, { entry, config = {}, progress = {}, onSaveProgress = () => {} }, actions) {
   root.innerHTML = '';
@@ -45,8 +46,27 @@ export function renderExam(root, { entry, config = {}, progress = {}, onSaveProg
     const wrongList = h('div', { class: 'exam-wrong-list' });
     result.results.filter(r => !r.isCorrect).forEach((r, idx) => {
       const q = r.question;
+      const reviewCopyBtn = h('button', {
+        type: 'button',
+        class: 'ux-btn xs ghost',
+        title: 'Sao chép câu hỏi kèm đáp án đúng',
+        onclick: async () => {
+          const text = formatQuestionForCopy(q, { includeAnswer: true });
+          if (await copyTextToClipboard(text)) {
+            playSfx('select');
+            reviewCopyBtn.textContent = '✓ Đã sao chép';
+            setTimeout(() => {
+              if (reviewCopyBtn.isConnected) reviewCopyBtn.textContent = '📋 Sao chép';
+            }, 1400);
+          }
+        },
+      }, '📋 Sao chép');
+
       const card = h('div', { class: 'exam-wrong-review-card' },
-        h('div', { class: 'exam-q-num' }, `Câu sai ${idx + 1} / ${result.wrongCount}`),
+        h('div', { class: 'exam-q-num', style: 'display: flex; justify-content: space-between; align-items: center;' },
+          h('span', null, `Câu sai ${idx + 1} / ${result.wrongCount}`),
+          reviewCopyBtn
+        ),
         h('div', { class: 'exam-q-prompt' }),
         h('div', { style: 'margin: 8px 0; color: var(--c-danger);' },
           'Bạn chọn: ',
@@ -118,8 +138,27 @@ export function renderExam(root, { entry, config = {}, progress = {}, onSaveProg
   });
 
   const questionCards = exam.questions.map((q, idx) => {
+    const qCopyBtn = h('button', {
+      type: 'button',
+      class: 'ux-btn xs ghost',
+      title: 'Sao chép câu hỏi',
+      onclick: async () => {
+        const text = formatQuestionForCopy(q, { includeAnswer: false });
+        if (await copyTextToClipboard(text)) {
+          playSfx('select');
+          qCopyBtn.textContent = '✓ Đã sao chép';
+          setTimeout(() => {
+            if (qCopyBtn.isConnected) qCopyBtn.textContent = '📋 Sao chép';
+          }, 1400);
+        }
+      },
+    }, '📋 Sao chép');
+
     const card = h('div', { class: 'exam-question-card' },
-      h('div', { class: 'exam-q-num' }, `Câu hỏi ${idx + 1} / ${exam.questions.length}`),
+      h('div', { class: 'exam-q-num', style: 'display: flex; justify-content: space-between; align-items: center;' },
+        h('span', null, `Câu hỏi ${idx + 1} / ${exam.questions.length}`),
+        qCopyBtn
+      ),
       h('div', { class: 'exam-q-prompt' })
     );
     card.querySelector('.exam-q-prompt').innerHTML = renderMarkdown(q.prompt, entry.deckKey);

@@ -15,6 +15,7 @@ import { renderEmptySession } from './empty-view.js';
 import { createSessionState, resetForQuestion } from './session-state.js';
 import { submitCurrentQuestion, overrideAsCorrect } from './submit.js';
 import { playSfx } from '../../sfx.js';
+import { formatQuestionForCopy, copyTextToClipboard } from '../../core/copyquestion.js';
 import { getItemMeta, setItemStarred, setItemNote } from './item-meta.js';
 import { createKeyHandler } from './keyboard.js';
 import { renderSegmentedProgressBar } from './progress-bar.js';
@@ -462,6 +463,30 @@ export function renderSession(root, { entry, config = {}, progress, settings, on
             q.retry ? h('span', { class: 'badge warn' }, '↻ Ôn lại câu sai') : null,
             q.topic ? h('span', { class: 'chip' }, q.topic) : null,
             (q.tags || []).map(t => h('span', { class: 'tag' }, t)),
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'ux-btn xs ghost copy-question-btn',
+                title: 'Sao chép câu hỏi theo đúng định dạng dạng câu hỏi',
+                onclick: async ev => {
+                  const btn = ev.currentTarget;
+                  const text = formatQuestionForCopy(q, {
+                    includeAnswer: Boolean(session.submitted || session.cardFlipped),
+                  });
+                  const ok = await copyTextToClipboard(text);
+                  if (ok) {
+                    playSfx('select');
+                    const prev = btn.textContent;
+                    btn.textContent = '✓ Đã sao chép';
+                    setTimeout(() => {
+                      if (btn.isConnected) btn.textContent = prev;
+                    }, 1400);
+                  }
+                },
+              },
+              '📋 Sao chép'
+            ),
             h(
               'button',
               {
