@@ -196,3 +196,4 @@ export function MatchView({ uid, config }: { uid: number; config?: SessionConfig
     </div>
   );
 }
+

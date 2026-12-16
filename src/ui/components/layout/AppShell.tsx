@@ -94,7 +94,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [toggleCommand, toggleSidebar, goBack, goForward]);
 
-  const hideChrome = route.name === 'session';
+  const hideChrome = route.name === 'session' || route.name === 'editor';
 
   return (
     <TooltipProvider delayDuration={300}>

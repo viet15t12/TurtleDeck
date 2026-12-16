@@ -28,6 +28,10 @@ export interface TurtleDeckApi {
   deleteDeck: (opts: { path?: string; filePath?: string | null; deckKey?: string | null; deckId?: string; deleteFile?: boolean }) => Promise<{ ok?: boolean; error?: string }>;
   showInFolder: (filePath: string) => Promise<{ ok?: boolean; error?: string } | null>;
   exportCopy: (filePath: string) => Promise<{ ok?: boolean; canceled?: boolean; path?: string; error?: string } | null>;
+  addImages: (deckKey: string) => Promise<{ ok?: boolean; added?: string[]; error?: string } | null>;
+  addImageBytes: (deckKey: string, name: string, bytes: Uint8Array) => Promise<{ ok?: boolean; path?: string; error?: string } | null>;
+  listAssets: (deckKey: string) => Promise<string[]>;
+  removeAsset: (deckKey: string, assetPath: string) => Promise<{ ok?: boolean; error?: string } | null>;
   loadProgress: () => Promise<Progress | null>;
   saveProgress: (data: Progress) => Promise<{ ok?: boolean; error?: string }>;
   loadSettings: () => Promise<Partial<Settings> | null>;
