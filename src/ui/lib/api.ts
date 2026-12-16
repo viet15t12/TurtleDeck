@@ -34,6 +34,11 @@ export interface TurtleDeckApi {
   removeAsset: (deckKey: string, assetPath: string) => Promise<{ ok?: boolean; error?: string } | null>;
   loadProgress: () => Promise<Progress | null>;
   saveProgress: (data: Progress) => Promise<{ ok?: boolean; error?: string }>;
+  exportProgress: () => Promise<{ ok?: boolean; canceled?: boolean; path?: string; error?: string } | null>;
+  listBackups: () => Promise<Array<{ name: string; size?: number; mtime?: number }>>;
+  createBackup: () => Promise<{ ok?: boolean; name?: string; error?: string } | null>;
+  restoreBackup: (name: string) => Promise<{ ok?: boolean; error?: string } | null>;
+  openBackupsFolder: () => Promise<{ ok?: boolean; error?: string } | null>;
   loadSettings: () => Promise<Partial<Settings> | null>;
   saveSettings: (data: Partial<Settings>) => Promise<{ ok?: boolean; error?: string; settings?: Settings }>;
   getLibraryDir: () => Promise<string | null>;

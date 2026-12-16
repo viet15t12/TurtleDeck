@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { Moon, Sun, Monitor } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import { HomeView } from '@/features/home/HomeView';
 import { DeckOverview } from '@/features/deck/DeckOverview';
@@ -8,63 +7,10 @@ import { LearnView } from '@/features/learn/LearnView';
 import { MatchView } from '@/features/match/MatchView';
 import { ExamView } from '@/features/exam/ExamView';
 import { DeckEditor } from '@/features/editor/DeckEditor';
+import { StatsView } from '@/features/stats/StatsView';
+import { SettingsView } from '@/features/settings/SettingsView';
 import { useLibraryStore } from '@/stores/useLibraryStore';
 import { useRouterStore } from '@/stores/useRouterStore';
-import { useSettingsStore, type ThemeMode } from '@/stores/useSettingsStore';
-
-function SettingsPreviewView() {
-  const theme = useSettingsStore((s) => s.settings.theme ?? 'dark');
-  const setTheme = useSettingsStore((s) => s.setTheme);
-
-  const modes: Array<{ id: ThemeMode; label: string; icon: typeof Moon }> = [
-    { id: 'dark', label: 'Tối (Linear)', icon: Moon },
-    { id: 'light', label: 'Sáng', icon: Sun },
-    { id: 'system', label: 'Hệ thống', icon: Monitor },
-  ];
-
-  return (
-    <div className="mx-auto max-w-[680px] p-6 space-y-5">
-      <div>
-        <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">Giao diện</h2>
-        <p className="text-[12.5px] text-[var(--text-secondary)]">
-          Chọn chế độ hiển thị cho Turtle Deck.
-        </p>
-      </div>
-
-      <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <div className="text-[13px] font-medium text-[var(--text-primary)]">Chủ đề màu</div>
-            <div className="text-[12px] text-[var(--text-secondary)]">
-              Đồng bộ tức thì toàn bộ ứng dụng và lưu vào cài đặt.
-            </div>
-          </div>
-          <div className="flex items-center gap-1 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5">
-            {modes.map((m) => {
-              const Icon = m.icon;
-              const active = theme === m.id;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => void setTheme(m.id)}
-                  className={`flex h-[26px] items-center gap-1.5 rounded-[5px] px-2.5 text-[12px] cursor-pointer ${
-                    active
-                      ? 'bg-[var(--bg-surface-hover)] text-[var(--text-primary)] font-medium'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  <Icon className="h-[13px] w-[13px]" strokeWidth={1.6} />
-                  {m.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export function App() {
   const route = useRouterStore((s) => s.route);
@@ -86,14 +32,8 @@ export function App() {
       {route.name === 'match' && <MatchView uid={route.uid} config={route.config} />}
       {route.name === 'exam' && <ExamView uid={route.uid} config={route.config} />}
       {route.name === 'editor' && <DeckEditor uid={route.uid} />}
-      {route.name === 'settings' && <SettingsPreviewView />}
-      {route.name === 'stats' && (
-        <div className="mx-auto max-w-[680px] p-6">
-          <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-[13px] text-[var(--text-secondary)]">
-            Màn hình Thống kê (KPI, Heatmap 90 ngày, Leeches) sẽ được hoàn thiện ở Chặng 5.
-          </div>
-        </div>
-      )}
+      {route.name === 'settings' && <SettingsView />}
+      {route.name === 'stats' && <StatsView />}
     </AppShell>
   );
 }
