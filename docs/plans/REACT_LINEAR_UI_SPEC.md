@@ -178,7 +178,7 @@ Làm việc trên nhánh riêng **`feat/react-linear-ui`** (giữ nguyên `main`
 | **Chặng 4: Editor Pro** | Chuyển đổi **Deck Editor** (3 cột `react-resizable-panels`, Math popover, Bulk Import) + **CodeMirror 6 JSON mode** + **Quản trị hình ảnh**. | Chuyển qua lại Thủ công ↔ JSON mượt, kiểm tra cú pháp trực tiếp, lưu `.sdeck` và ảnh không lỗi. |
 | **Chặng 5: Stats, Settings & Release** | Hoàn thiện **Stats** & **Settings**, rà soát phím tắt, test E2E / visual QA Light & Dark, xoá code view Vanilla cũ, merge vào `main` và phát hành **`v0.5.0`**. | `npm test` + `npm run build` + `cargo test` xanh 100%, đóng gói thành công. |
 
----
+---chuyển sang Chặng 4: Editor Pro (3-pane react-resizable-panels + CodeMirror 6 JSON + Asset Manager)
 
 ## 5. Rủi ro cần kiểm soát
 1. **CSP trong Tauri**: Khi dùng Vite dev (`http://localhost:5173`), cần đảm bảo CSP trong `tauri.conf.json` tương thích với dev mode (Tauri v2 tự nới CSP dev cho `devUrl`, còn bản build production vẫn giữ nguyên CSP chặt).

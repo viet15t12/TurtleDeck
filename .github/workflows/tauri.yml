@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - tauri-migration
+      - feat/react-linear-ui
     paths-ignore:
       - '**.md'
       - 'docs/**'
@@ -41,9 +41,9 @@ jobs:
 
       - name: Run Typecheck, Build & Tests
         run: |
-          npm run typecheck
           npm run build
-          npm test
+          npm run pretest
+          node --import ./tools/register-test-hooks.mjs --test --test-concurrency=2
 
   check-rust:
     name: Rust Check & Test (${{ matrix.os }})

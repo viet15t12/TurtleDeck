@@ -30,10 +30,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run typecheck & tests
+      - name: Run typecheck, Vite build & tests
         run: |
-          npm run typecheck
-          npm test
+          npm run build
+          npm run pretest
+          node --import ./tools/register-test-hooks.mjs --test --test-concurrency=2
 
   build-release:
     needs: check
