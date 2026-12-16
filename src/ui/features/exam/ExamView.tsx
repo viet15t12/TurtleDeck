@@ -13,7 +13,7 @@ import { useLibraryStore } from '@/stores/useLibraryStore';
 import { useProgressStore } from '@/stores/useProgressStore';
 import { useRouterStore } from '@/stores/useRouterStore';
 import { RichText } from '@/components/common/RichText';
-import { Kbd } from '@/components/common/Kbd';
+import { ChoiceList } from '@/components/common/ChoiceList';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { fileName } from '@/lib/path';
@@ -261,44 +261,31 @@ export function ExamView({ uid, config }: { uid: number; config?: SessionConfig 
         </div>
 
         {(qType === 'single' || qType === 'multi' || qType === 'mc') && q?.choices ? (
-          <div className="space-y-2">
-            {q.choices.map((c, idx) => {
-              const text = typeof c === 'string' ? c : c?.text || '';
-              const selected =
-                qType === 'multi'
-                  ? Array.isArray(curAns) && curAns.includes(idx)
-                  : curAns === idx;
-
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  data-selected={selected ? 'true' : undefined}
-                  onClick={() => {
-                    playSfx('select');
-                    if (qType === 'multi') {
-                      const prev = Array.isArray(curAns) ? (curAns as number[]) : [];
-                      const next = prev.includes(idx)
-                        ? prev.filter((x) => x !== idx)
-                        : [...prev, idx];
-                      setAnswers((a) => ({ ...a, [currentIdx]: next }));
-                    } else {
-                      setAnswers((a) => ({ ...a, [currentIdx]: idx }));
-                    }
-                  }}
-                  className={cn(
-                    'choice-option flex w-full items-start gap-3 rounded-[7px] border px-4 py-3 text-left text-[15.5px] leading-snug cursor-pointer',
-                    selected
-                      ? 'border-[var(--text-primary)]/45 bg-[var(--bg-surface-hover)] text-[var(--text-primary)]'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
-                  )}
-                >
-                  <Kbd className="mt-0.5 shrink-0">{idx + 1}</Kbd>
-                  <RichText text={text} deckKey={deckKey} inline className="flex-1" />
-                </button>
-              );
-            })}
-          </div>
+          <ChoiceList
+            choices={q.choices}
+            deckKey={deckKey}
+            selectedIndices={
+              qType === 'multi'
+                ? Array.isArray(curAns)
+                  ? (curAns as number[])
+                  : []
+                : typeof curAns === 'number'
+                  ? [curAns]
+                  : []
+            }
+            onSelect={(idx) => {
+              playSfx('select');
+              if (qType === 'multi') {
+                const prev = Array.isArray(curAns) ? (curAns as number[]) : [];
+                const next = prev.includes(idx)
+                  ? prev.filter((x) => x !== idx)
+                  : [...prev, idx];
+                setAnswers((a) => ({ ...a, [currentIdx]: next }));
+              } else {
+                setAnswers((a) => ({ ...a, [currentIdx]: idx }));
+              }
+            }}
+          />
         ) : (
           <input
             value={typeof curAns === 'string' ? curAns : ''}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import type { SessionConfig } from '@core/types';
 import { kindOf } from '@core/deckkinds';
 import {
@@ -13,6 +13,7 @@ import { playSfx } from '../../../sfx.js';
 import { useLibraryStore } from '@/stores/useLibraryStore';
 import { useRouterStore } from '@/stores/useRouterStore';
 import { RichText } from '@/components/common/RichText';
+import { ChoiceList } from '@/components/common/ChoiceList';
 import { Kbd } from '@/components/common/Kbd';
 import { Button } from '@/components/ui/button';
 import { SessionResult } from '@/features/session/SessionResult';
@@ -270,42 +271,17 @@ export function LearnView({ uid, config }: { uid: number; config?: SessionConfig
           </div>
 
           {question.choices ? (
-            <div className="space-y-2">
-              {question.choices.map((c, idx) => {
-                const text = typeof c === 'string' ? c : c?.text || '';
-                const isAnswer = ((question.answers as number[]) || []).includes(idx);
-                const selected = selectedIdx === idx;
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    disabled={submitted}
-                    data-selected={selected && !submitted ? 'true' : undefined}
-                    onClick={() => {
-                      playSfx('select');
-                      setSelectedIdx(idx);
-                    }}
-                    className={cn(
-                      'choice-option flex w-full items-start gap-3 rounded-[7px] border px-4 py-3 text-left text-[15.5px] leading-snug cursor-pointer',
-                      submitted
-                        ? isAnswer
-                          ? 'border-[var(--success)] bg-[var(--success)]/14 text-[var(--text-primary)]'
-                          : selected
-                            ? 'border-[var(--danger)] bg-[var(--danger)]/14 text-[var(--text-primary)]'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] opacity-55'
-                        : selected
-                          ? 'border-[var(--text-primary)]/45 bg-[var(--bg-surface-hover)] text-[var(--text-primary)]'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
-                    )}
-                  >
-                    <Kbd className="mt-0.5 shrink-0">{idx + 1}</Kbd>
-                    <RichText text={text} deckKey={deckKey} inline className="flex-1" />
-                    {submitted && isAnswer && <Check className="h-4 w-4 text-[var(--success)]" />}
-                    {submitted && selected && !isAnswer && <X className="h-4 w-4 text-[var(--danger)]" />}
-                  </button>
-                );
-              })}
-            </div>
+            <ChoiceList
+              choices={question.choices}
+              deckKey={deckKey}
+              selectedIndices={selectedIdx !== null ? [selectedIdx] : []}
+              correctIndices={(question.answers as number[]) || []}
+              submitted={submitted}
+              onSelect={(idx) => {
+                playSfx('select');
+                setSelectedIdx(idx);
+              }}
+            />
           ) : (
             <div className="space-y-2">
               <input

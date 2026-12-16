@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
   Copy,
   Languages,
   RotateCcw,
@@ -10,7 +9,6 @@ import {
   StickyNote,
   Terminal,
   Volume2,
-  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Rating, SessionConfig } from '@core/types';
@@ -31,6 +29,7 @@ import { useProgressStore } from '@/stores/useProgressStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { useRouterStore } from '@/stores/useRouterStore';
 import { RichText } from '@/components/common/RichText';
+import { ChoiceList } from '@/components/common/ChoiceList';
 import { Kbd } from '@/components/common/Kbd';
 import { Button } from '@/components/ui/button';
 import { SessionResult } from '@/features/session/SessionResult';
@@ -65,11 +64,6 @@ interface StudyQuestion {
   rawItem?: Record<string, unknown>;
   card?: Record<string, unknown>;
   retryCount?: number;
-}
-
-function getChoiceText(c: string | { text?: string; image?: string }): string {
-  if (typeof c === 'string') return c;
-  return c?.text || '';
 }
 
 function buildInitialQuestions(
@@ -529,8 +523,8 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
       </header>
 
       {/* Main centered study area */}
-      <div className="flex-1 overflow-y-auto px-6 py-8">
-        <div className="mx-auto w-full max-w-[800px] space-y-5">
+      <div className="flex-1 overflow-y-auto px-6 pt-8 pb-4">
+        <div className="mx-auto w-full max-w-[780px] space-y-5">
           {/* Metadata + utility row */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -668,61 +662,29 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
 
           {/* Answer Controls by Question Kind */}
           {(q.kind === 'single' || q.kind === 'multi') && q.choices && (
-            <div className="space-y-2">
-              {q.choices.map((choice, idx) => {
-                const isSelected =
-                  q.kind === 'single' ? singleChoice === idx : multiChoices.includes(idx);
-                const isCorrectAnswer = ((q.answers as number[]) || []).includes(idx);
-
-                let stateClass =
-                  'border-[var(--border-subtle)] bg-[var(--bg-surface)]';
-                if (submitted) {
-                  if (isCorrectAnswer) {
-                    stateClass = 'border-[var(--success)] bg-[var(--success)]/14 text-[var(--text-primary)]';
-                  } else if (isSelected && !isCorrectAnswer) {
-                    stateClass = 'border-[var(--danger)] bg-[var(--danger)]/14 text-[var(--text-primary)]';
-                  } else {
-                    stateClass = 'border-[var(--border-subtle)] bg-[var(--bg-surface)] opacity-55';
-                  }
-                } else if (isSelected) {
-                  stateClass = 'border-[var(--text-primary)]/45 bg-[var(--bg-surface-hover)] text-[var(--text-primary)]';
+            <ChoiceList
+              choices={q.choices}
+              deckKey={deckKey}
+              selectedIndices={
+                q.kind === 'single'
+                  ? singleChoice !== null
+                    ? [singleChoice]
+                    : []
+                  : multiChoices
+              }
+              correctIndices={(q.answers as number[]) || []}
+              submitted={submitted}
+              onSelect={(idx) => {
+                playSfx('select');
+                if (q.kind === 'single') {
+                  setSingleChoice(idx);
+                } else {
+                  setMultiChoices((prev) =>
+                    prev.includes(idx) ? prev.filter((x) => x !== idx) : [...prev, idx]
+                  );
                 }
-
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    disabled={submitted}
-                    data-selected={isSelected && !submitted ? 'true' : undefined}
-                    onClick={() => {
-                      playSfx('select');
-                      if (q.kind === 'single') {
-                        setSingleChoice(idx);
-                      } else {
-                        setMultiChoices((prev) =>
-                          prev.includes(idx) ? prev.filter((x) => x !== idx) : [...prev, idx]
-                        );
-                      }
-                    }}
-                    className={cn(
-                      'choice-option flex w-full items-start gap-3 rounded-[7px] border px-4 py-3 text-left text-[15.5px] leading-snug cursor-pointer disabled:cursor-default',
-                      stateClass
-                    )}
-                  >
-                    <Kbd className="mt-0.5 shrink-0">{idx + 1}</Kbd>
-                    <div className="min-w-0 flex-1">
-                      <RichText text={getChoiceText(choice)} deckKey={deckKey} inline />
-                    </div>
-                    {submitted && isCorrectAnswer && (
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--success)]" strokeWidth={2} />
-                    )}
-                    {submitted && isSelected && !isCorrectAnswer && (
-                      <X className="mt-0.5 h-4 w-4 shrink-0 text-[var(--danger)]" strokeWidth={2} />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+              }}
+            />
           )}
 
           {(q.kind === 'fill' || q.kind === 'command' || q.kind === 'listen') && (
@@ -965,28 +927,25 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
             </div>
           )}
 
-          {/* Bottom submit / continue bar */}
-          {q.kind !== 'card' && (
-            <div className="flex justify-end pt-1">
-              {!submitted ? (
-                <Button variant="primary" size="lg" onClick={() => handleSubmit()}>
-                  Kiểm tra <Kbd className="border-white/25 bg-white/15 text-white">Enter</Kbd>
-                </Button>
-              ) : (
-                <Button variant="primary" size="lg" onClick={handleAdvance}>
-                  {index + 1 >= questions.length ? 'Xem kết quả' : 'Câu tiếp theo'}
-                  <ArrowRight className="h-[14px] w-[14px]" strokeWidth={1.7} />
-                </Button>
-              )}
-            </div>
-          )}
-
-          {q.kind === 'card' && submitted && (
-            <div className="flex justify-end pt-1">
-              <Button variant="primary" size="lg" onClick={handleAdvance}>
-                {index + 1 >= questions.length ? 'Xem kết quả' : 'Thẻ tiếp theo'}
-                <ArrowRight className="h-[14px] w-[14px]" strokeWidth={1.7} />
-              </Button>
+          {/* Sticky bottom submit / continue bar */}
+          {(q.kind !== 'card' || submitted) && (
+            <div className="sticky bottom-0 z-10 -mx-6 mt-4 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/92 px-6 py-3 backdrop-blur-md">
+              <div className="mx-auto flex w-full max-w-[780px] justify-end">
+                {q.kind !== 'card' && !submitted ? (
+                  <Button variant="primary" size="lg" onClick={() => handleSubmit()}>
+                    Kiểm tra <Kbd className="border-white/25 bg-white/15 text-white">Enter</Kbd>
+                  </Button>
+                ) : (
+                  <Button variant="primary" size="lg" onClick={handleAdvance}>
+                    {index + 1 >= questions.length
+                      ? 'Xem kết quả'
+                      : q.kind === 'card'
+                        ? 'Thẻ tiếp theo'
+                        : 'Câu tiếp theo'}
+                    <ArrowRight className="h-[14px] w-[14px]" strokeWidth={1.7} />
+                  </Button>
+                )}
+              </div>
             </div>
           )}
         </div>
