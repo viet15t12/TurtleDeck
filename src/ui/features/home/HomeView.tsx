@@ -61,7 +61,7 @@ function DeckListRow({
           }
         }}
         className={cn(
-          'group flex h-[44px] items-center gap-3 px-4 text-[13px] hover:bg-[var(--bg-surface-hover)]/70 cursor-pointer',
+          'group flex h-[48px] items-center gap-3 px-4 text-[14px] hover:bg-[var(--bg-surface-hover)]/70 cursor-pointer',
           isDragging && 'opacity-60 bg-[var(--bg-surface-hover)] rounded-[6px] shadow-lg'
         )}
       >

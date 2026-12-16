@@ -256,7 +256,7 @@ export function ExamView({ uid, config }: { uid: number; config?: SessionConfig 
           <RichText
             text={q?.prompt}
             deckKey={deckKey}
-            className="text-[15px] leading-relaxed text-[var(--text-primary)]"
+            className="text-[17px] leading-[1.6] text-[var(--text-primary)]"
           />
         </div>
 
@@ -286,7 +286,7 @@ export function ExamView({ uid, config }: { uid: number; config?: SessionConfig 
                     }
                   }}
                   className={cn(
-                    'flex w-full items-start gap-3 rounded-[6px] border px-3.5 py-2.5 text-left text-[14px] cursor-pointer',
+                    'flex w-full items-start gap-3 rounded-[7px] border px-4 py-3 text-left text-[15.5px] leading-snug cursor-pointer',
                     selected
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]'

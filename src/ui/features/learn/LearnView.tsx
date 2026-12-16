@@ -265,7 +265,7 @@ export function LearnView({ uid, config }: { uid: number; config?: SessionConfig
             <RichText
               text={question.prompt}
               deckKey={deckKey}
-              className="text-[15px] leading-relaxed text-[var(--text-primary)]"
+              className="text-[17px] leading-[1.6] text-[var(--text-primary)]"
             />
           </div>
 
@@ -285,7 +285,7 @@ export function LearnView({ uid, config }: { uid: number; config?: SessionConfig
                       setSelectedIdx(idx);
                     }}
                     className={cn(
-                      'flex w-full items-start gap-3 rounded-[6px] border px-3.5 py-2.5 text-left text-[14px] cursor-pointer',
+                      'flex w-full items-start gap-3 rounded-[7px] border px-4 py-3 text-left text-[15.5px] leading-snug cursor-pointer',
                       submitted
                         ? isAnswer
                           ? 'border-[var(--success)] bg-[var(--success)]/12'

@@ -529,16 +529,16 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
       </header>
 
       {/* Main centered study area */}
-      <div className="flex-1 overflow-y-auto px-4 py-8">
-        <div className="mx-auto w-full max-w-[740px] space-y-5">
+      <div className="flex-1 overflow-y-auto px-6 py-8">
+        <div className="mx-auto w-full max-w-[800px] space-y-5">
           {/* Metadata + utility row */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+              <span className="rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--text-secondary)]">
                 {itemTypeLabel(q.kind)}
               </span>
               {q.topic && (
-                <span className="rounded-[5px] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] text-[var(--text-tertiary)]">
+                <span className="rounded-[5px] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[12px] text-[var(--text-tertiary)]">
                   {q.topic}
                 </span>
               )}
@@ -643,7 +643,7 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
               <RichText
                 text={q.prompt || q.front || ''}
                 deckKey={deckKey}
-                className="text-[15px] leading-relaxed text-[var(--text-primary)]"
+                className="text-[17px] leading-[1.6] text-[var(--text-primary)]"
               />
             )}
 
@@ -704,7 +704,7 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
                       }
                     }}
                     className={cn(
-                      'flex w-full items-start gap-3 rounded-[6px] border px-3.5 py-2.5 text-left text-[14px] cursor-pointer disabled:cursor-default',
+                      'flex w-full items-start gap-3 rounded-[7px] border px-4 py-3 text-left text-[15.5px] leading-snug cursor-pointer disabled:cursor-default',
                       stateClass
                     )}
                   >
@@ -958,7 +958,7 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
                 <RichText
                   text={q.explanation}
                   deckKey={deckKey}
-                  className="text-[13px] text-[var(--text-secondary)]"
+                  className="text-[14.5px] leading-relaxed text-[var(--text-secondary)]"
                 />
               )}
             </div>

@@ -259,14 +259,14 @@ export function Sidebar() {
   const isAllDecks = route.name === 'home' && route.view === 'all' && !route.folderId;
 
   return (
-    <aside className="flex h-full w-[228px] shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] select-none">
+    <aside className="flex h-full w-[244px] shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] select-none">
       {/* Top brand + Search pill */}
       <div className="flex flex-col gap-2 px-2.5 pt-2.5 pb-2">
-        <div className="flex h-[28px] items-center justify-between px-1">
+        <div className="flex h-[30px] items-center justify-between px-1">
           <button
             type="button"
             onClick={() => goHome({ view: 'all', folderId: null })}
-            className="flex items-center gap-2 text-[13px] font-semibold tracking-[-0.01em] text-[var(--text-primary)] cursor-pointer"
+            className="flex items-center gap-2 text-[14px] font-semibold tracking-[-0.01em] text-[var(--text-primary)] cursor-pointer"
           >
             <img src="/logo.svg" alt="" className="h-[18px] w-[18px] rounded-[4px]" />
             <span>Turtle Deck</span>
@@ -289,7 +289,7 @@ export function Sidebar() {
         <button
           type="button"
           onClick={() => setCommandOpen(true)}
-          className="flex h-[30px] w-full items-center justify-between rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-[12.5px] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
+          className="flex h-[32px] w-full items-center justify-between rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-[13px] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
         >
           <span className="flex items-center gap-2">
             <Search className="h-[13.5px] w-[13.5px] text-[var(--text-tertiary)]" strokeWidth={1.6} />
@@ -305,7 +305,7 @@ export function Sidebar() {
           type="button"
           onClick={() => goHome({ view: 'today', folderId: null })}
           className={cn(
-            'flex h-[29px] w-full items-center gap-2 rounded-[6px] px-2 text-[13px] cursor-pointer',
+            'flex h-[32px] w-full items-center gap-2 rounded-[6px] px-2 text-[13.5px] cursor-pointer',
             isToday
               ? 'bg-[var(--bg-surface-hover)] text-[var(--text-primary)] font-medium'
               : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]/70 hover:text-[var(--text-primary)]'
@@ -328,7 +328,7 @@ export function Sidebar() {
           type="button"
           onClick={() => goHome({ view: 'all', folderId: null })}
           className={cn(
-            'flex h-[29px] w-full items-center gap-2 rounded-[6px] px-2 text-[13px] cursor-pointer',
+            'flex h-[32px] w-full items-center gap-2 rounded-[6px] px-2 text-[13.5px] cursor-pointer',
             isRootOver
               ? 'bg-[var(--accent-soft)] text-[var(--text-primary)] ring-1 ring-[var(--accent)]'
               : isAllDecks
@@ -405,7 +405,7 @@ export function Sidebar() {
           type="button"
           onClick={() => navigate({ name: 'stats' })}
           className={cn(
-            'flex h-[29px] w-full items-center gap-2 rounded-[6px] px-2 text-[13px] cursor-pointer',
+            'flex h-[32px] w-full items-center gap-2 rounded-[6px] px-2 text-[13.5px] cursor-pointer',
             route.name === 'stats'
               ? 'bg-[var(--bg-surface-hover)] text-[var(--text-primary)] font-medium'
               : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]/70 hover:text-[var(--text-primary)]'
@@ -425,7 +425,7 @@ export function Sidebar() {
           type="button"
           onClick={() => navigate({ name: 'settings' })}
           className={cn(
-            'flex h-[29px] w-full items-center gap-2 rounded-[6px] px-2 text-[13px] cursor-pointer',
+            'flex h-[32px] w-full items-center gap-2 rounded-[6px] px-2 text-[13.5px] cursor-pointer',
             route.name === 'settings'
               ? 'bg-[var(--bg-surface-hover)] text-[var(--text-primary)] font-medium'
               : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]/70 hover:text-[var(--text-primary)]'

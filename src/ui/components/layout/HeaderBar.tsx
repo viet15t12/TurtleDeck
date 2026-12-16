@@ -122,7 +122,7 @@ export function HeaderBar() {
 
         <div className="mx-1 h-4 w-px bg-[var(--border-subtle)]" />
 
-        <div className="flex min-w-0 items-center gap-1.5 text-[13px]">
+        <div className="flex min-w-0 items-center gap-1.5 text-[13.5px]">
           {subtitle && (
             <>
               <button

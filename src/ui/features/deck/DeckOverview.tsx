@@ -235,12 +235,12 @@ export function DeckOverview({ uid }: { uid: number }) {
             </span>
           </div>
 
-          <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] select-text">
+          <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] select-text">
             {deck.meta.title || fileName(entry.path)}
           </h2>
 
           {deck.meta.description && (
-            <p className="text-[13px] leading-relaxed text-[var(--text-secondary)] select-text">
+            <p className="text-[14px] leading-relaxed text-[var(--text-secondary)] select-text">
               {deck.meta.description}
             </p>
           )}
@@ -413,7 +413,7 @@ export function DeckOverview({ uid }: { uid: number }) {
             disabled={!modeAvail.srs.available}
             title={modeAvail.srs.reason || 'Học theo lịch lặp lại ngắt quãng SRS'}
             onClick={startSrs}
-            className="flex h-[38px] w-full items-center gap-2.5 rounded-[6px] bg-[var(--accent)] px-3 text-[13px] font-medium text-white hover:bg-[var(--accent-hover)] disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+            className="flex h-[40px] w-full items-center gap-2.5 rounded-[6px] bg-[var(--accent)] px-3 text-[13.5px] font-medium text-white hover:bg-[var(--accent-hover)] disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
           >
             <Play className="h-[15px] w-[15px] shrink-0" strokeWidth={1.8} />
             <span className="flex-1 text-left">Học SRS</span>
@@ -430,7 +430,7 @@ export function DeckOverview({ uid }: { uid: number }) {
             disabled={!modeAvail.learn.available}
             title={modeAvail.learn.reason || 'Học sâu theo bậc thành thạo'}
             onClick={startLearn}
-            className="flex h-[34px] w-full items-center gap-2.5 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-[13px] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+            className="flex h-[36px] w-full items-center gap-2.5 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-[13.5px] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
           >
             <Sparkles className="h-[14.5px] w-[14.5px] shrink-0 text-[var(--text-secondary)]" strokeWidth={1.6} />
             <span className="flex-1 text-left">Học sâu (Learn)</span>
@@ -442,7 +442,7 @@ export function DeckOverview({ uid }: { uid: number }) {
             disabled={!modeAvail.match.available}
             title={modeAvail.match.reason || 'Ghép nhanh cặp thẻ'}
             onClick={startMatch}
-            className="flex h-[34px] w-full items-center gap-2.5 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-[13px] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+            className="flex h-[36px] w-full items-center gap-2.5 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-[13.5px] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
           >
             <Grid2x2 className="h-[14.5px] w-[14.5px] shrink-0 text-[var(--text-secondary)]" strokeWidth={1.6} />
             <span className="flex-1 text-left">Ghép thẻ (Match)</span>
@@ -454,7 +454,7 @@ export function DeckOverview({ uid }: { uid: number }) {
             disabled={!modeAvail.exam.available}
             title={modeAvail.exam.reason || 'Thi thử tính giờ'}
             onClick={startExam}
-            className="flex h-[34px] w-full items-center gap-2.5 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-[13px] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+            className="flex h-[36px] w-full items-center gap-2.5 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-[13.5px] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
           >
             <GraduationCap className="h-[14.5px] w-[14.5px] shrink-0 text-[var(--text-secondary)]" strokeWidth={1.6} />
             <span className="flex-1 text-left">Thi thử (Exam)</span>
