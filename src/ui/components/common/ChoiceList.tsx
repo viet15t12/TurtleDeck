@@ -1,7 +1,15 @@
-import { Check, X } from 'lucide-react';
+import { Check, Copy, MousePointerClick, X } from 'lucide-react';
+import { toast } from 'sonner';
 import { toPlain } from '@core/richtext.js';
 import { RichText } from '@/components/common/RichText';
 import { Kbd } from '@/components/common/Kbd';
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from '@/components/ui/context-menu';
 import { cn } from '@/lib/utils';
 
 export type ChoiceItem = string | { text?: string; image?: string };
@@ -35,6 +43,7 @@ interface ChoiceListProps {
   correctIndices?: number[];
   submitted?: boolean;
   onSelect: (index: number) => void;
+  onCopyQuestion?: () => void;
 }
 
 export function ChoiceList({
@@ -44,8 +53,21 @@ export function ChoiceList({
   correctIndices = [],
   submitted = false,
   onSelect,
+  onCopyQuestion,
 }: ChoiceListProps) {
   const useGrid = shouldUseChoiceGrid(choices);
+
+  const copyChoice = async (choice: ChoiceItem) => {
+    const raw = getChoiceText(choice).trim();
+    const text = raw || toPlain(getChoiceText(choice)).trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success('Đã sao chép nội dung đáp án');
+    } catch {
+      toast.error('Không sao chép được vào clipboard');
+    }
+  };
 
   return (
     <div
@@ -70,32 +92,64 @@ export function ChoiceList({
           }
         } else if (isSelected) {
           stateClass =
-            'border-[var(--text-primary)]/45 bg-[var(--bg-surface-hover)] text-[var(--text-primary)]';
+            'border-[var(--accent)] ring-1 ring-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--text-primary)]';
         }
 
         return (
-          <button
-            key={idx}
-            type="button"
-            disabled={submitted}
-            data-selected={isSelected && !submitted ? 'true' : undefined}
-            onClick={() => onSelect(idx)}
-            className={cn(
-              'choice-option flex min-h-[48px] w-full items-start gap-3 rounded-[7px] border px-4 py-3.5 text-left text-[16px] leading-[1.55] whitespace-normal break-words cursor-pointer disabled:cursor-default',
-              stateClass
-            )}
-          >
-            <Kbd className="mt-[3px] shrink-0">{idx + 1}</Kbd>
-            <div className="min-w-0 flex-1">
-              <RichText text={getChoiceText(choice)} deckKey={deckKey} inline />
-            </div>
-            {submitted && isCorrectAnswer && (
-              <Check className="mt-[3px] h-4 w-4 shrink-0 text-[var(--success)]" strokeWidth={2} />
-            )}
-            {submitted && isSelected && !isCorrectAnswer && (
-              <X className="mt-[3px] h-4 w-4 shrink-0 text-[var(--danger)]" strokeWidth={2} />
-            )}
-          </button>
+          <ContextMenu key={idx}>
+            <ContextMenuTrigger asChild>
+              <button
+                type="button"
+                disabled={submitted}
+                data-selected={isSelected && !submitted ? 'true' : undefined}
+                onClick={() => onSelect(idx)}
+                className={cn(
+                  'choice-option flex min-h-[50px] w-full items-start gap-3.5 rounded-[7px] border px-4 py-3.5 text-left text-[16.5px] font-medium leading-[1.55] whitespace-normal break-words cursor-pointer disabled:cursor-default',
+                  stateClass
+                )}
+              >
+                <Kbd className="mt-[2px] h-[22px] min-w-[22px] shrink-0 text-[12px] font-semibold">
+                  {idx + 1}
+                </Kbd>
+                <div className="min-w-0 flex-1">
+                  <RichText text={getChoiceText(choice)} deckKey={deckKey} inline />
+                </div>
+                {submitted && isCorrectAnswer && (
+                  <Check
+                    className="mt-[3px] h-4 w-4 shrink-0 text-[var(--success)]"
+                    strokeWidth={2.2}
+                  />
+                )}
+                {submitted && isSelected && !isCorrectAnswer && (
+                  <X
+                    className="mt-[3px] h-4 w-4 shrink-0 text-[var(--danger)]"
+                    strokeWidth={2.2}
+                  />
+                )}
+              </button>
+            </ContextMenuTrigger>
+            <ContextMenuContent>
+              {!submitted && (
+                <ContextMenuItem onSelect={() => onSelect(idx)}>
+                  <MousePointerClick strokeWidth={1.6} />
+                  <span>Chọn đáp án {idx + 1}</span>
+                </ContextMenuItem>
+              )}
+              <ContextMenuItem onSelect={() => void copyChoice(choice)}>
+                <Copy strokeWidth={1.6} />
+                <span>Sao chép đáp án này</span>
+              </ContextMenuItem>
+              {onCopyQuestion && (
+                <>
+                  <ContextMenuSeparator />
+                  <ContextMenuItem onSelect={onCopyQuestion}>
+                    <Copy strokeWidth={1.6} />
+                    <span>Sao chép toàn bộ câu hỏi</span>
+                  </ContextMenuItem>
+                </>
+              )}
+            </ContextMenuContent>
+          </ContextMenu>
         );
       })}
     </div>

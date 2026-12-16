@@ -32,6 +32,13 @@ import { RichText } from '@/components/common/RichText';
 import { ChoiceList } from '@/components/common/ChoiceList';
 import { Kbd } from '@/components/common/Kbd';
 import { Button } from '@/components/ui/button';
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from '@/components/ui/context-menu';
 import { SessionResult } from '@/features/session/SessionResult';
 import { cn } from '@/lib/utils';
 import { fileName } from '@/lib/path';
@@ -495,14 +502,6 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
 
   return (
     <div className="flex h-full flex-col bg-[var(--bg-canvas)]">
-      {/* 2px top progress bar */}
-      <div className="h-[2px] w-full bg-[var(--border-subtle)]">
-        <div
-          className="h-full bg-[var(--accent)] transition-all duration-200"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-
       {/* Minimalist Focus Header */}
       <header className="flex h-[44px] shrink-0 items-center justify-between border-b border-[var(--border-subtle)] px-4 select-none">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -512,19 +511,28 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
             <Kbd>Esc</Kbd>
           </Button>
           <div className="h-3.5 w-px bg-[var(--border-subtle)]" />
-          <span className="truncate text-[13px] font-medium text-[var(--text-primary)]">
+          <span className="truncate text-[13.5px] font-medium text-[var(--text-primary)]">
             {deck.meta.title || fileName(entry.path)}
           </span>
         </div>
 
-        <div className="tabular-nums text-[12.5px] font-medium text-[var(--text-secondary)]">
+        <div className="tabular-nums text-[13px] font-medium text-[var(--text-secondary)]">
           {index + 1} / {questions.length}
         </div>
       </header>
 
-      {/* Main centered study area */}
-      <div className="flex-1 overflow-y-auto px-6 pt-8 pb-4">
-        <div className="mx-auto w-full max-w-[780px] space-y-5">
+      {/* Clear 3px progress bar directly below header */}
+      <div className="h-[3px] w-full shrink-0 bg-[var(--border-subtle)]">
+        <div
+          className="h-full bg-[var(--accent)] transition-all duration-200"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+
+      {/* Main centered study area (positioned ~35-40% from top on tall screens) */}
+      <div className="flex-1 overflow-y-auto px-6">
+        <div className="mx-auto flex min-h-full w-full max-w-[780px] flex-col justify-center pt-8 pb-[14vh]">
+          <div className="w-full space-y-5">
           {/* Metadata + utility row */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -618,47 +626,70 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
             </div>
           )}
 
-          {/* Question Prompt Card */}
-          <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3">
-            {q.kind === 'listen' ? (
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="secondary"
-                  onClick={() => q.speak && speak(q.speak.text, q.speak.lang || 'en-US')}
-                >
-                  <Volume2 className="h-[15px] w-[15px]" strokeWidth={1.6} />
-                  Nghe lại phát âm
-                </Button>
-                <span className="text-[13px] text-[var(--text-secondary)]">
-                  Nghe và gõ lại chính xác từ/câu
-                </span>
-              </div>
-            ) : (
-              <RichText
-                text={q.prompt || q.front || ''}
-                deckKey={deckKey}
-                className="text-[17px] leading-[1.6] text-[var(--text-primary)]"
-              />
-            )}
+          {/* Question Prompt Card with ContextMenu */}
+          <ContextMenu>
+            <ContextMenuTrigger asChild>
+              <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3">
+                {q.kind === 'listen' ? (
+                  <div className="flex items-center gap-3">
+                    <Button
+                      variant="secondary"
+                      onClick={() => q.speak && speak(q.speak.text, q.speak.lang || 'en-US')}
+                    >
+                      <Volume2 className="h-[15px] w-[15px]" strokeWidth={1.6} />
+                      Nghe lại phát âm
+                    </Button>
+                    <span className="text-[13.5px] text-[var(--text-secondary)]">
+                      Nghe và gõ lại chính xác từ/câu
+                    </span>
+                  </div>
+                ) : (
+                  <RichText
+                    text={q.prompt || q.front || ''}
+                    deckKey={deckKey}
+                    className="text-[17.5px] leading-[1.6] text-[var(--text-primary)]"
+                  />
+                )}
 
-            {q.keyword && (
-              <div className="flex flex-wrap items-center gap-2 pt-1 text-[12px]">
-                <span className="text-[var(--text-secondary)]">Từ gợi ý bắt buộc:</span>
-                <span className="rounded-[5px] bg-[var(--accent-soft)] px-2 py-0.5 font-mono font-semibold text-[var(--accent)]">
-                  {q.keyword}
-                </span>
-                {q.pattern && (
-                  <span className="text-[var(--text-tertiary)]">({q.pattern})</span>
+                {q.keyword && (
+                  <div className="flex flex-wrap items-center gap-2 pt-1 text-[12.5px]">
+                    <span className="text-[var(--text-secondary)]">Từ gợi ý bắt buộc:</span>
+                    <span className="rounded-[5px] bg-[var(--accent-soft)] px-2 py-0.5 font-mono font-semibold text-[var(--accent)]">
+                      {q.keyword}
+                    </span>
+                    {q.pattern && (
+                      <span className="text-[var(--text-tertiary)]">({q.pattern})</span>
+                    )}
+                  </div>
+                )}
+
+                {translation && (
+                  <div className="rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] text-[var(--text-secondary)] select-text">
+                    {translation}
+                  </div>
                 )}
               </div>
-            )}
-
-            {translation && (
-              <div className="rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-[13px] text-[var(--text-secondary)] select-text">
-                {translation}
-              </div>
-            )}
-          </div>
+            </ContextMenuTrigger>
+            <ContextMenuContent>
+              <ContextMenuItem onSelect={() => void handleCopy()}>
+                <Copy strokeWidth={1.6} />
+                <span>Sao chép câu hỏi</span>
+              </ContextMenuItem>
+              <ContextMenuItem onSelect={() => void handleTranslate()}>
+                <Languages strokeWidth={1.6} />
+                <span>{translation ? 'Ẩn bản dịch' : 'Dịch nhanh câu hỏi'}</span>
+              </ContextMenuItem>
+              <ContextMenuSeparator />
+              <ContextMenuItem onSelect={() => void toggleStarred(deckId, q.id)}>
+                <Star strokeWidth={1.6} />
+                <span>{isStarred ? 'Bỏ đánh dấu sao' : 'Đánh dấu sao'}</span>
+              </ContextMenuItem>
+              <ContextMenuItem onSelect={() => setNoteOpen((o) => !o)}>
+                <StickyNote strokeWidth={1.6} />
+                <span>{noteOpen ? 'Đóng ghi chú' : 'Thêm / Sửa ghi chú'}</span>
+              </ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
 
           {/* Answer Controls by Question Kind */}
           {(q.kind === 'single' || q.kind === 'multi') && q.choices && (
@@ -674,6 +705,7 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
               }
               correctIndices={(q.answers as number[]) || []}
               submitted={submitted}
+              onCopyQuestion={() => void handleCopy()}
               onSelect={(idx) => {
                 playSfx('select');
                 if (q.kind === 'single') {
@@ -927,27 +959,37 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
             </div>
           )}
 
-          {/* Sticky bottom submit / continue bar */}
+          {/* Full-width sticky submit / continue bar directly under choices */}
           {(q.kind !== 'card' || submitted) && (
-            <div className="sticky bottom-0 z-10 -mx-6 mt-4 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/92 px-6 py-3 backdrop-blur-md">
-              <div className="mx-auto flex w-full max-w-[780px] justify-end">
-                {q.kind !== 'card' && !submitted ? (
-                  <Button variant="primary" size="lg" onClick={() => handleSubmit()}>
-                    Kiểm tra <Kbd className="border-white/25 bg-white/15 text-white">Enter</Kbd>
-                  </Button>
-                ) : (
-                  <Button variant="primary" size="lg" onClick={handleAdvance}>
+            <div className="sticky bottom-0 z-10 pt-2 pb-3 bg-gradient-to-t from-[var(--bg-canvas)] via-[var(--bg-canvas)]/95 to-transparent">
+              {q.kind !== 'card' && !submitted ? (
+                <Button
+                  variant="primary"
+                  className="h-[42px] w-full text-[14.5px] font-medium"
+                  onClick={() => handleSubmit()}
+                >
+                  <span>Kiểm tra</span>
+                  <Kbd className="border-white/25 bg-white/15 text-white">Enter</Kbd>
+                </Button>
+              ) : (
+                <Button
+                  variant="primary"
+                  className="h-[42px] w-full text-[14.5px] font-medium"
+                  onClick={handleAdvance}
+                >
+                  <span>
                     {index + 1 >= questions.length
                       ? 'Xem kết quả'
                       : q.kind === 'card'
                         ? 'Thẻ tiếp theo'
                         : 'Câu tiếp theo'}
-                    <ArrowRight className="h-[14px] w-[14px]" strokeWidth={1.7} />
-                  </Button>
-                )}
-              </div>
+                  </span>
+                  <ArrowRight className="h-[15px] w-[15px]" strokeWidth={1.8} />
+                </Button>
+              )}
             </div>
           )}
+          </div>
         </div>
       </div>
     </div>
