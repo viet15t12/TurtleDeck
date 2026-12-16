@@ -5,9 +5,10 @@
   "version": "0.4.3",
   "identifier": "com.turtledeck.app",
   "build": {
+    "devUrl": "http://localhost:5173",
     "frontendDist": "../dist",
-    "beforeDevCommand": "node tools/build.mjs --shell=tauri",
-    "beforeBuildCommand": "node tools/build.mjs --shell=tauri"
+    "beforeDevCommand": "npm run dev:vite",
+    "beforeBuildCommand": "npm run build:vite"
   },
   "app": {
     "windows": [
