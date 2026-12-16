@@ -280,21 +280,22 @@ export function LearnView({ uid, config }: { uid: number; config?: SessionConfig
                     key={idx}
                     type="button"
                     disabled={submitted}
+                    data-selected={selected && !submitted ? 'true' : undefined}
                     onClick={() => {
                       playSfx('select');
                       setSelectedIdx(idx);
                     }}
                     className={cn(
-                      'flex w-full items-start gap-3 rounded-[7px] border px-4 py-3 text-left text-[15.5px] leading-snug cursor-pointer',
+                      'choice-option flex w-full items-start gap-3 rounded-[7px] border px-4 py-3 text-left text-[15.5px] leading-snug cursor-pointer',
                       submitted
                         ? isAnswer
-                          ? 'border-[var(--success)] bg-[var(--success)]/12'
+                          ? 'border-[var(--success)] bg-[var(--success)]/14 text-[var(--text-primary)]'
                           : selected
-                            ? 'border-[var(--danger)] bg-[var(--danger)]/12'
+                            ? 'border-[var(--danger)] bg-[var(--danger)]/14 text-[var(--text-primary)]'
                             : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] opacity-55'
                         : selected
-                          ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]'
+                          ? 'border-[var(--text-primary)]/45 bg-[var(--bg-surface-hover)] text-[var(--text-primary)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
                     )}
                   >
                     <Kbd className="mt-0.5 shrink-0">{idx + 1}</Kbd>

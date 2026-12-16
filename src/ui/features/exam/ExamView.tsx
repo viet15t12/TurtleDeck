@@ -273,6 +273,7 @@ export function ExamView({ uid, config }: { uid: number; config?: SessionConfig 
                 <button
                   key={idx}
                   type="button"
+                  data-selected={selected ? 'true' : undefined}
                   onClick={() => {
                     playSfx('select');
                     if (qType === 'multi') {
@@ -286,10 +287,10 @@ export function ExamView({ uid, config }: { uid: number; config?: SessionConfig 
                     }
                   }}
                   className={cn(
-                    'flex w-full items-start gap-3 rounded-[7px] border px-4 py-3 text-left text-[15.5px] leading-snug cursor-pointer',
+                    'choice-option flex w-full items-start gap-3 rounded-[7px] border px-4 py-3 text-left text-[15.5px] leading-snug cursor-pointer',
                     selected
-                      ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]'
+                      ? 'border-[var(--text-primary)]/45 bg-[var(--bg-surface-hover)] text-[var(--text-primary)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
                   )}
                 >
                   <Kbd className="mt-0.5 shrink-0">{idx + 1}</Kbd>

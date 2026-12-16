@@ -675,17 +675,17 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
                 const isCorrectAnswer = ((q.answers as number[]) || []).includes(idx);
 
                 let stateClass =
-                  'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)]/60';
+                  'border-[var(--border-subtle)] bg-[var(--bg-surface)]';
                 if (submitted) {
                   if (isCorrectAnswer) {
-                    stateClass = 'border-[var(--success)] bg-[var(--success)]/12';
+                    stateClass = 'border-[var(--success)] bg-[var(--success)]/14 text-[var(--text-primary)]';
                   } else if (isSelected && !isCorrectAnswer) {
-                    stateClass = 'border-[var(--danger)] bg-[var(--danger)]/12';
+                    stateClass = 'border-[var(--danger)] bg-[var(--danger)]/14 text-[var(--text-primary)]';
                   } else {
                     stateClass = 'border-[var(--border-subtle)] bg-[var(--bg-surface)] opacity-55';
                   }
                 } else if (isSelected) {
-                  stateClass = 'border-[var(--accent)] bg-[var(--accent-soft)]';
+                  stateClass = 'border-[var(--text-primary)]/45 bg-[var(--bg-surface-hover)] text-[var(--text-primary)]';
                 }
 
                 return (
@@ -693,6 +693,7 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
                     key={idx}
                     type="button"
                     disabled={submitted}
+                    data-selected={isSelected && !submitted ? 'true' : undefined}
                     onClick={() => {
                       playSfx('select');
                       if (q.kind === 'single') {
@@ -704,7 +705,7 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
                       }
                     }}
                     className={cn(
-                      'flex w-full items-start gap-3 rounded-[7px] border px-4 py-3 text-left text-[15.5px] leading-snug cursor-pointer disabled:cursor-default',
+                      'choice-option flex w-full items-start gap-3 rounded-[7px] border px-4 py-3 text-left text-[15.5px] leading-snug cursor-pointer disabled:cursor-default',
                       stateClass
                     )}
                   >
