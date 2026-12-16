@@ -3,6 +3,10 @@ import { ArrowLeft, Moon, Sun, Monitor } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import { HomeView } from '@/features/home/HomeView';
 import { DeckOverview } from '@/features/deck/DeckOverview';
+import { StudySession } from '@/features/session/StudySession';
+import { LearnView } from '@/features/learn/LearnView';
+import { MatchView } from '@/features/match/MatchView';
+import { ExamView } from '@/features/exam/ExamView';
 import { Button } from '@/components/ui/button';
 import { useLibraryStore } from '@/stores/useLibraryStore';
 import { useRouterStore } from '@/stores/useRouterStore';
@@ -62,38 +66,9 @@ function SettingsPreviewView() {
   );
 }
 
-function UpcomingModePlaceholder({
-  label,
-  phase,
-  uid,
-  itemCount,
-}: {
-  label: string;
-  phase: string;
-  uid: number;
-  itemCount?: number;
-}) {
-  const navigate = useRouterStore((s) => s.navigate);
-
-  return (
-    <div className="mx-auto max-w-[640px] p-8 space-y-4">
-      <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3">
-        <div className="text-[14px] font-medium text-[var(--text-primary)]">{label}</div>
-        <p className="text-[13px] text-[var(--text-secondary)]">
-          Chế độ này sẽ được hoàn thiện ở <strong>{phase}</strong>.
-          {itemCount !== undefined && ` (Đã nhận ${itemCount} thẻ theo chủ đề đã chọn.)`}
-        </p>
-        <Button variant="secondary" size="sm" onClick={() => navigate({ name: 'deck', uid })}>
-          <ArrowLeft className="h-[13.5px] w-[13.5px]" strokeWidth={1.6} />
-          Quay lại bộ thẻ
-        </Button>
-      </div>
-    </div>
-  );
-}
-
 export function App() {
   const route = useRouterStore((s) => s.route);
+  const navigate = useRouterStore((s) => s.navigate);
   const bootstrap = useLibraryStore((s) => s.bootstrap);
   const subscribeWatcherEvents = useLibraryStore((s) => s.subscribeWatcherEvents);
 
@@ -107,6 +82,10 @@ export function App() {
     <AppShell>
       {route.name === 'home' && <HomeView />}
       {route.name === 'deck' && <DeckOverview uid={route.uid} />}
+      {route.name === 'session' && <StudySession uid={route.uid} config={route.config} />}
+      {route.name === 'learn' && <LearnView uid={route.uid} config={route.config} />}
+      {route.name === 'match' && <MatchView uid={route.uid} config={route.config} />}
+      {route.name === 'exam' && <ExamView uid={route.uid} config={route.config} />}
       {route.name === 'settings' && <SettingsPreviewView />}
       {route.name === 'stats' && (
         <div className="mx-auto max-w-[680px] p-6">
@@ -115,44 +94,21 @@ export function App() {
           </div>
         </div>
       )}
-      {route.name === 'session' && (
-        <UpcomingModePlaceholder
-          label="Phiên học tập trung (SRS)"
-          phase="Chặng 3: Study Modes"
-          uid={route.uid}
-          itemCount={route.config?.itemIds?.length}
-        />
-      )}
-      {route.name === 'learn' && (
-        <UpcomingModePlaceholder
-          label="Chế độ Học sâu (Learn)"
-          phase="Chặng 3: Study Modes"
-          uid={route.uid}
-          itemCount={route.config?.itemIds?.length}
-        />
-      )}
-      {route.name === 'match' && (
-        <UpcomingModePlaceholder
-          label="Chế độ Ghép thẻ (Match)"
-          phase="Chặng 3: Study Modes"
-          uid={route.uid}
-          itemCount={route.config?.itemIds?.length}
-        />
-      )}
-      {route.name === 'exam' && (
-        <UpcomingModePlaceholder
-          label="Chế độ Thi thử (Exam)"
-          phase="Chặng 3: Study Modes"
-          uid={route.uid}
-          itemCount={route.config?.itemIds?.length}
-        />
-      )}
       {route.name === 'editor' && (
-        <UpcomingModePlaceholder
-          label="Trình soạn thảo Deck Editor Pro"
-          phase="Chặng 4: Editor Pro"
-          uid={route.uid}
-        />
+        <div className="mx-auto max-w-[640px] p-8">
+          <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3">
+            <div className="text-[14px] font-medium text-[var(--text-primary)]">
+              Trình soạn thảo Deck Editor Pro
+            </div>
+            <p className="text-[13px] text-[var(--text-secondary)]">
+              Chế độ soạn thảo 3 cột & CodeMirror 6 JSON sẽ được hoàn thiện ở <strong>Chặng 4: Editor Pro</strong>.
+            </p>
+            <Button variant="secondary" size="sm" onClick={() => navigate({ name: 'deck', uid: route.uid })}>
+              <ArrowLeft className="h-[13.5px] w-[13.5px]" strokeWidth={1.6} />
+              Quay lại bộ thẻ
+            </Button>
+          </div>
+        </div>
       )}
     </AppShell>
   );
