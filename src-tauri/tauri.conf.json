@@ -2,12 +2,13 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "turtle-deck",
   "mainBinaryName": "turtle-deck",
-  "version": "0.4.3",
+  "version": "0.5.0",
   "identifier": "com.turtledeck.app",
   "build": {
+    "devUrl": "http://localhost:5173",
     "frontendDist": "../dist",
-    "beforeDevCommand": "node tools/build.mjs --shell=tauri",
-    "beforeBuildCommand": "node tools/build.mjs --shell=tauri"
+    "beforeDevCommand": "npm run dev:vite",
+    "beforeBuildCommand": "npm run build:vite"
   },
   "app": {
     "windows": [

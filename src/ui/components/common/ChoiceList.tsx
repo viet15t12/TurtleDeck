@@ -1,0 +1,157 @@
+import { Check, Copy, MousePointerClick, X } from 'lucide-react';
+import { toast } from 'sonner';
+import { toPlain } from '@core/richtext.js';
+import { RichText } from '@/components/common/RichText';
+import { Kbd } from '@/components/common/Kbd';
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from '@/components/ui/context-menu';
+import { cn } from '@/lib/utils';
+
+export type ChoiceItem = string | { text?: string; image?: string };
+
+export function getChoiceText(c: ChoiceItem): string {
+  if (typeof c === 'string') return c;
+  return c?.text || '';
+}
+
+/**
+ * Use a 2x2 grid only when there are 2–4 choices and every choice is short
+ * (e.g., years, numbers, single words). Any single long choice falls back to vertical list.
+ */
+export function shouldUseChoiceGrid(choices: ChoiceItem[], maxChars = 28): boolean {
+  if (!Array.isArray(choices) || choices.length < 2 || choices.length > 4) {
+    return false;
+  }
+  return choices.every((c) => {
+    if (typeof c === 'object' && c?.image) return false;
+    const raw = getChoiceText(c);
+    if (raw.includes('\n') || raw.includes('```')) return false;
+    const plain = toPlain(raw).trim();
+    return plain.length > 0 && plain.length <= maxChars;
+  });
+}
+
+interface ChoiceListProps {
+  choices: ChoiceItem[];
+  deckKey?: string;
+  selectedIndices: number[];
+  correctIndices?: number[];
+  submitted?: boolean;
+  onSelect: (index: number) => void;
+  onCopyQuestion?: () => void;
+}
+
+export function ChoiceList({
+  choices,
+  deckKey,
+  selectedIndices,
+  correctIndices = [],
+  submitted = false,
+  onSelect,
+  onCopyQuestion,
+}: ChoiceListProps) {
+  const useGrid = shouldUseChoiceGrid(choices);
+
+  const copyChoice = async (choice: ChoiceItem) => {
+    const raw = getChoiceText(choice).trim();
+    const text = raw || toPlain(getChoiceText(choice)).trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success('Đã sao chép nội dung đáp án');
+    } catch {
+      toast.error('Không sao chép được vào clipboard');
+    }
+  };
+
+  return (
+    <div
+      className={cn(
+        useGrid ? 'grid grid-cols-1 gap-2.5 sm:grid-cols-2' : 'flex flex-col gap-2.5'
+      )}
+    >
+      {choices.map((choice, idx) => {
+        const isSelected = selectedIndices.includes(idx);
+        const isCorrectAnswer = correctIndices.includes(idx);
+
+        let stateClass = 'border-[var(--border-subtle)] bg-[var(--bg-surface)]';
+        if (submitted) {
+          if (isCorrectAnswer) {
+            stateClass =
+              'border-[var(--success)] bg-[var(--success)]/14 text-[var(--text-primary)]';
+          } else if (isSelected && !isCorrectAnswer) {
+            stateClass =
+              'border-[var(--danger)] bg-[var(--danger)]/14 text-[var(--text-primary)]';
+          } else {
+            stateClass = 'border-[var(--border-subtle)] bg-[var(--bg-surface)] opacity-55';
+          }
+        } else if (isSelected) {
+          stateClass =
+            'border-[var(--accent)] ring-1 ring-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--text-primary)]';
+        }
+
+        return (
+          <ContextMenu key={idx}>
+            <ContextMenuTrigger asChild>
+              <button
+                type="button"
+                disabled={submitted}
+                data-selected={isSelected && !submitted ? 'true' : undefined}
+                onClick={() => onSelect(idx)}
+                className={cn(
+                  'choice-option flex min-h-[50px] w-full items-start gap-3.5 rounded-[7px] border px-4 py-3.5 text-left text-[16.5px] font-medium leading-[1.55] whitespace-normal break-words cursor-pointer disabled:cursor-default',
+                  stateClass
+                )}
+              >
+                <Kbd className="mt-[2px] h-[22px] min-w-[22px] shrink-0 text-[12px] font-semibold">
+                  {idx + 1}
+                </Kbd>
+                <div className="min-w-0 flex-1">
+                  <RichText text={getChoiceText(choice)} deckKey={deckKey} inline />
+                </div>
+                {submitted && isCorrectAnswer && (
+                  <Check
+                    className="mt-[3px] h-4 w-4 shrink-0 text-[var(--success)]"
+                    strokeWidth={2.2}
+                  />
+                )}
+                {submitted && isSelected && !isCorrectAnswer && (
+                  <X
+                    className="mt-[3px] h-4 w-4 shrink-0 text-[var(--danger)]"
+                    strokeWidth={2.2}
+                  />
+                )}
+              </button>
+            </ContextMenuTrigger>
+            <ContextMenuContent>
+              {!submitted && (
+                <ContextMenuItem onSelect={() => onSelect(idx)}>
+                  <MousePointerClick strokeWidth={1.6} />
+                  <span>Chọn đáp án {idx + 1}</span>
+                </ContextMenuItem>
+              )}
+              <ContextMenuItem onSelect={() => void copyChoice(choice)}>
+                <Copy strokeWidth={1.6} />
+                <span>Sao chép đáp án này</span>
+              </ContextMenuItem>
+              {onCopyQuestion && (
+                <>
+                  <ContextMenuSeparator />
+                  <ContextMenuItem onSelect={onCopyQuestion}>
+                    <Copy strokeWidth={1.6} />
+                    <span>Sao chép toàn bộ câu hỏi</span>
+                  </ContextMenuItem>
+                </>
+              )}
+            </ContextMenuContent>
+          </ContextMenu>
+        );
+      })}
+    </div>
+  );
+}
