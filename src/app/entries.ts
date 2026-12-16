@@ -44,11 +44,18 @@ export function planApplyResult(entries: Entry[], r: any, target?: Entry): PlanA
   const toRemove: Entry[] = [];
   let warnMessage: string | null = null;
 
+  // Chuẩn hoá target về đúng phần tử gốc trong mảng entries (tránh trường hợp caller truyền bản sao từ selectDecks)
+  const resolvedTarget = target
+    ? entries.find(e => e === target) ??
+      entries.find(e => (target.uid && e.uid === target.uid) || samePath(e.path, target.path)) ??
+      null
+    : null;
+
   // hai file khác nhau cùng meta.id → cảnh báo và chỉ nạp một
   if (r.ok && fields.path && r.deck?.meta?.id) {
     const twin = entries.find(
       e =>
-        e !== target &&
+        e !== resolvedTarget &&
         e.status === 'ok' &&
         !samePath(e.path, fields.path) &&
         e.path &&
@@ -66,7 +73,7 @@ export function planApplyResult(entries: Entry[], r: any, target?: Entry): PlanA
     }
   }
 
-  const existing = target ?? (fields.path ? entries.find(e => samePath(e.path, fields.path)) : null);
+  const existing = resolvedTarget ?? (fields.path ? entries.find(e => samePath(e.path, fields.path)) : null);
   if (existing) {
     if (existing.deckKey && existing.deckKey !== fields.deckKey) {
       toClose.push(existing.deckKey);
@@ -101,6 +108,9 @@ export function applyResult(r: any, target?: Entry): Entry {
 
   if (plan.targetEntry) {
     Object.assign(plan.targetEntry, plan.fields);
+    if (target && target !== plan.targetEntry) {
+      Object.assign(target, plan.fields);
+    }
     for (const rem of plan.toRemove) {
       const idx = state.entries.indexOf(rem);
       if (idx >= 0) state.entries.splice(idx, 1);

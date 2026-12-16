@@ -217,6 +217,27 @@ test('entries: planApplyResult phát hiện trùng meta.id và lập kế hoạc
   assert.equal(updatePlan.fields.status, 'ok');
   assert.equal(updatePlan.targetEntry?.uid, 1);
   assert.ok(updatePlan.toClose.includes('key-1'));
+
+  // Nạp lazy một entry từ thư viện khi caller truyền bản sao nông (shallow clone từ selectDecks)
+  const libEntry: Entry = {
+    uid: 99,
+    path: '/home/user/StudyDecks/topic-101.sdeck',
+    status: 'ok',
+    deck: { meta: { id: 'topic-101', title: 'Topic 101' }, items: [] },
+    issues: [],
+  };
+  const shallowClone: Entry = { ...libEntry };
+  const lazyOpenRes = {
+    ok: true,
+    path: '/home/user/StudyDecks/topic-101.sdeck',
+    deckKey: 'lazy-key-1',
+    deck: { meta: { id: 'topic-101', title: 'Topic 101' }, items: [] },
+    issues: [],
+  };
+  const lazyPlan = planApplyResult([libEntry], lazyOpenRes, shallowClone);
+  assert.equal(lazyPlan.targetEntry, libEntry);
+  assert.equal(lazyPlan.toRemove.length, 0);
+  assert.equal(lazyPlan.fields.deckKey, 'lazy-key-1');
 });
 
 test('folderStore & query: đồng bộ deckIdsByFolderId cho cả vị trí chính và liên kết (is_link)', async () => {
