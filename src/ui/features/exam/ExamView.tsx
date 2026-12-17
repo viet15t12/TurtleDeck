@@ -264,6 +264,7 @@ export function ExamView({ uid, config }: { uid: number; config?: SessionConfig 
           <ChoiceList
             choices={q.choices}
             deckKey={deckKey}
+            multiple={qType === 'multi'}
             selectedIndices={
               qType === 'multi'
                 ? Array.isArray(curAns)

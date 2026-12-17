@@ -536,8 +536,19 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
           {/* Metadata + utility row */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--text-secondary)]">
-                {itemTypeLabel(q.kind)}
+              <span
+                className={cn(
+                  'rounded-[5px] border px-2.5 py-0.5 text-[12px] font-medium',
+                  q.kind === 'multi'
+                    ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                )}
+              >
+                {q.kind === 'single'
+                  ? 'Trắc nghiệm · 1 đáp án'
+                  : q.kind === 'multi'
+                    ? 'Trắc nghiệm · Nhiều đáp án'
+                    : itemTypeLabel(q.kind)}
               </span>
               {q.topic && (
                 <span className="rounded-[5px] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[12px] text-[var(--text-tertiary)]">
@@ -696,6 +707,7 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
             <ChoiceList
               choices={q.choices}
               deckKey={deckKey}
+              multiple={q.kind === 'multi'}
               selectedIndices={
                 q.kind === 'single'
                   ? singleChoice !== null
