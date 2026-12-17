@@ -48,7 +48,7 @@ function buildLinearTheme(isDark: boolean) {
         color: 'var(--text-primary)',
       },
       '.cm-activeLine': {
-        backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)',
+        backgroundColor: 'color-mix(in srgb, var(--text) 4%, transparent)',
       },
       '.cm-selectionBackground, ::selection': {
         backgroundColor: 'var(--accent-soft) !important',
@@ -58,12 +58,12 @@ function buildLinearTheme(isDark: boolean) {
   );
 
   const highlight = HighlightStyle.define([
-    { tag: tags.propertyName, color: isDark ? '#93C5FD' : '#2563EB' },
-    { tag: tags.string, color: isDark ? '#86EFAC' : '#15803D' },
-    { tag: tags.number, color: isDark ? '#FDBA74' : '#C2410C' },
-    { tag: tags.bool, color: isDark ? '#C4B5FD' : '#7C3AED' },
-    { tag: tags.null, color: isDark ? '#94A3B8' : '#64748B' },
-    { tag: tags.punctuation, color: isDark ? '#64748B' : '#94A3B8' },
+    { tag: tags.propertyName, color: 'var(--accent)' },
+    { tag: tags.string, color: 'var(--success)' },
+    { tag: tags.number, color: 'var(--warning)' },
+    { tag: tags.bool, color: 'var(--danger)' },
+    { tag: tags.null, color: 'var(--text-muted)' },
+    { tag: tags.punctuation, color: 'var(--text-tertiary)' },
   ]);
 
   return [baseTheme, syntaxHighlighting(highlight)];

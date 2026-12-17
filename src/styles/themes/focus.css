@@ -1,0 +1,33 @@
+/* src/styles/themes/focus.css — Nhóm Focus (tương phản cao) */
+
+[data-theme="obsidian-hc"] {
+  color-scheme: dark;
+  --bg:#000000; --bg-sidebar:#0A0A0A; --surface:#111111; --border:#5A5A5A;
+  --text:#FFFFFF; --text-muted:#C7C7C7;
+  --accent:#8EA2FF; --accent-fg:#000000;
+  --success:#4ADE80; --warning:#FFC857; --danger:#FF7B7B;
+}
+
+[data-theme="paper-hc"] {
+  color-scheme: light;
+  --bg:#FFFFFF; --bg-sidebar:#F2F2F2; --surface:#FFFFFF; --border:#6B6B6B;
+  --text:#000000; --text-muted:#3D3D3D;
+  --accent:#2D3FD1; --accent-fg:#FFFFFF;
+  --success:#0B6B2E; --warning:#8A4B00; --danger:#B00020;
+}
+
+[data-theme="amber-terminal"] {
+  color-scheme: dark;
+  --bg:#0B0800; --bg-sidebar:#140F00; --surface:#120E00; --border:#7A5C00;
+  --text:#FFC72E; --text-muted:#D9A441;
+  --accent:#FFD166; --accent-fg:#0B0800;
+  --success:#9BE564; --warning:#FFB000; --danger:#FF8A5B;
+}
+
+[data-theme="signal-yellow"] {
+  color-scheme: dark;
+  --bg:#000000; --bg-sidebar:#0D0D0D; --surface:#141414; --border:#8A8A00;
+  --text:#FFFF66; --text-muted:#E0E060;
+  --accent:#00E5FF; --accent-fg:#000000;
+  --success:#66FF99; --warning:#FFD400; --danger:#FF6B6B;
+}

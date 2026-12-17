@@ -78,6 +78,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         return;
       }
 
+      if (mod && e.shiftKey && (e.code === 'BracketRight' || e.code === 'BracketLeft')) {
+        e.preventDefault();
+        void useSettingsStore.getState().cycleTheme(e.code === 'BracketRight' ? 1 : -1);
+        return;
+      }
+
       if (e.altKey && e.key === 'ArrowLeft') {
         e.preventDefault();
         goBack();

@@ -335,7 +335,7 @@ export function ExamView({ uid, config }: { uid: number; config?: SessionConfig 
                 className={cn(
                   'tabular-nums flex h-[28px] items-center justify-center rounded-[5px] border text-[12px] cursor-pointer',
                   active
-                    ? 'border-[var(--accent)] bg-[var(--accent)] text-white font-medium'
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)] font-medium'
                     : hasAns
                       ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--text-primary)]'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'

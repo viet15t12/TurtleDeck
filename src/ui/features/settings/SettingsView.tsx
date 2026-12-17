@@ -3,11 +3,8 @@ import {
   Archive,
   Calendar,
   FolderOpen,
-  Monitor,
-  Moon,
   Palette,
   RotateCcw,
-  Sun,
   Trash2,
   Volume2,
 } from 'lucide-react';
@@ -16,7 +13,8 @@ import type { Progress } from '@core/types';
 import { clearProgress } from '@core/srs';
 import { playSfx } from '../../../sfx.js';
 import { getVoicesAsync, isSupported as isTtsSupported, speak } from '../../../tts.js';
-import { useSettingsStore, type ThemeMode } from '@/stores/useSettingsStore';
+import { useSettingsStore } from '@/stores/useSettingsStore';
+import { ThemePicker } from './ThemePicker';
 import { useProgressStore } from '@/stores/useProgressStore';
 import { useLibraryStore } from '@/stores/useLibraryStore';
 import { Button } from '@/components/ui/button';
@@ -36,7 +34,6 @@ const SECTIONS: Array<{ id: SettingsSection; label: string; icon: typeof Palette
 export function SettingsView() {
   const settings = useSettingsStore((s) => s.settings);
   const updateSettings = useSettingsStore((s) => s.updateSettings);
-  const setTheme = useSettingsStore((s) => s.setTheme);
   const progress = useProgressStore((s) => s.progress);
   const saveProgress = useProgressStore((s) => s.saveProgress);
   const scanLibrary = useLibraryStore((s) => s.scanLibrary);
@@ -65,7 +62,6 @@ export function SettingsView() {
     }
   }, []);
 
-  const theme = settings.theme ?? 'dark';
   const soundEnabled = settings.soundEffects !== false;
   const soundVolume = typeof settings.soundVolume === 'number' ? settings.soundVolume : 0.8;
 
@@ -179,42 +175,7 @@ export function SettingsView() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
-              <div>
-                <div className="text-[13px] font-medium text-[var(--text-primary)]">Chủ đề màu</div>
-                <div className="text-[12px] text-[var(--text-secondary)]">
-                  Dark First chuẩn Linear hoặc Light tương phản cao.
-                </div>
-              </div>
-              <div className="flex items-center gap-1 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5">
-                {(
-                  [
-                    { id: 'dark', label: 'Tối', icon: Moon },
-                    { id: 'light', label: 'Sáng', icon: Sun },
-                    { id: 'system', label: 'Hệ thống', icon: Monitor },
-                  ] as Array<{ id: ThemeMode; label: string; icon: typeof Moon }>
-                ).map((m) => {
-                  const Icon = m.icon;
-                  const active = theme === m.id;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => void setTheme(m.id)}
-                      className={cn(
-                        'flex h-[26px] items-center gap-1.5 rounded-[5px] px-2.5 text-[12px] cursor-pointer',
-                        active
-                          ? 'bg-[var(--bg-surface-hover)] text-[var(--text-primary)] font-medium'
-                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                      )}
-                    >
-                      <Icon className="h-[13px] w-[13px]" strokeWidth={1.6} />
-                      {m.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <ThemePicker />
           </div>
         )}
 
@@ -303,8 +264,8 @@ export function SettingsView() {
                 >
                   <span
                     className={cn(
-                      'block h-[18px] w-[18px] rounded-full bg-white transition-transform',
-                      soundEnabled && 'translate-x-4'
+                      'block h-[18px] w-[18px] rounded-full transition-transform',
+                      soundEnabled ? 'translate-x-4 bg-[var(--accent-fg)]' : 'bg-[var(--bg)]'
                     )}
                   />
                 </button>

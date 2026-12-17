@@ -290,7 +290,7 @@ export function VisualEditor() {
                           className={cn(
                             'flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-[5px] border cursor-pointer',
                             isCorrect
-                              ? 'border-[var(--success)] bg-[var(--success)] text-white'
+                              ? 'border-[var(--success)] bg-[var(--success)] text-[var(--bg)]'
                               : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-transparent hover:border-[var(--text-secondary)]'
                           )}
                           title="Đánh dấu đáp án đúng"

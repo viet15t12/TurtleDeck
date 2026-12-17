@@ -230,7 +230,7 @@ export function DeckEditor({ uid }: { uid: number }) {
           >
             <Save className="h-[13.5px] w-[13.5px]" strokeWidth={1.7} />
             <span>{saving ? 'Đang lưu…' : 'Lưu'}</span>
-            <Kbd className="hidden border-white/25 bg-white/15 text-white md:inline-flex">
+            <Kbd className="hidden border-[color-mix(in_srgb,var(--accent-fg)_30%,transparent)] bg-[color-mix(in_srgb,var(--accent-fg)_15%,transparent)] text-[var(--accent-fg)] md:inline-flex">
               Ctrl S
             </Kbd>
           </Button>

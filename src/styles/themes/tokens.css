@@ -1,0 +1,69 @@
+/* src/styles/themes/tokens.css — Token dẫn xuất + alias.
+   Selector [data-theme] để mini-preview (đặt data-theme trên một thẻ con) tính lại đúng token.
+   Mỗi theme chỉ khai báo 11 token gốc (--bg, --bg-sidebar, --surface, --border, --text,
+   --text-muted, --accent, --accent-fg, --success, --warning, --danger).
+   Mọi thứ còn lại ở đây được tính từ 11 token đó. */
+
+:root,
+[data-theme] {
+  /* ── Token dẫn xuất theo spec ── */
+  --surface-hover: color-mix(in srgb, var(--text) 6%, var(--surface));
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--bg));
+  --success-soft: color-mix(in srgb, var(--success) 16%, var(--bg));
+  --danger-soft: color-mix(in srgb, var(--danger) 16%, var(--bg));
+  --warning-soft: color-mix(in srgb, var(--warning) 16%, var(--bg));
+  --focus-ring: var(--accent);
+
+  /* Trạng thái SRS */
+  --state-new: var(--text-muted);
+  --state-learning: var(--warning);
+  --state-due: var(--accent);
+  --state-mastered: var(--success);
+
+  /* ── Alias cho UI React (Tailwind: --color-* trỏ vào các biến này) ── */
+  --bg-canvas: var(--bg);
+  --bg-surface: var(--surface);
+  --bg-surface-hover: var(--surface-hover);
+  --bg-popover: color-mix(in srgb, var(--text) 3%, var(--surface));
+  --border-subtle: var(--border);
+  --border-strong: color-mix(in srgb, var(--text) 18%, var(--border));
+  --text-primary: var(--text);
+  --text-secondary: var(--text-muted);
+  --text-tertiary: color-mix(in srgb, var(--text-muted) 65%, var(--bg));
+  --accent-hover: color-mix(in srgb, var(--accent) 86%, var(--text));
+  --accent-foreground: var(--accent-fg);
+  --info: var(--accent);
+
+  /* ── Alias cho UI cũ (--c-*) ── */
+  --c-bg: var(--bg);
+  --c-surface: var(--surface);
+  --c-surface-2: color-mix(in srgb, var(--text) 3%, var(--surface));
+  --c-surface-3: color-mix(in srgb, var(--text) 7%, var(--surface));
+  --c-surface-hover: var(--surface-hover);
+  --c-surface-translucent: color-mix(in srgb, var(--surface) 85%, transparent);
+  --c-border: var(--border);
+  --c-border-strong: var(--border-strong);
+  --c-border-subtle: color-mix(in srgb, var(--border) 50%, transparent);
+
+  --c-text: var(--text);
+  --c-text-muted: var(--text-muted);
+  --c-text-tertiary: var(--text-tertiary);
+
+  --c-primary: var(--accent);
+  --c-primary-hover: var(--accent-hover);
+  --c-primary-active: color-mix(in srgb, var(--accent) 78%, var(--text));
+  --c-primary-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --c-primary-light: color-mix(in srgb, var(--accent) 16%, transparent);
+
+  --c-danger: var(--danger);
+  --c-danger-hover: color-mix(in srgb, var(--danger) 86%, var(--text));
+  --c-danger-soft: color-mix(in srgb, var(--danger) 14%, transparent);
+
+  --c-warn: var(--warning);
+  --c-warn-hover: color-mix(in srgb, var(--warning) 86%, var(--text));
+  --c-warn-soft: color-mix(in srgb, var(--warning) 14%, transparent);
+
+  --c-ok: var(--success);
+  --c-ok-hover: color-mix(in srgb, var(--success) 86%, var(--text));
+  --c-ok-soft: color-mix(in srgb, var(--success) 14%, transparent);
+}

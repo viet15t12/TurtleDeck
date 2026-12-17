@@ -256,7 +256,7 @@ export function LearnView({ uid, config }: { uid: number; config?: SessionConfig
           )}
           <div className="flex justify-end pt-2">
             <Button variant="primary" size="lg" onClick={() => advanceAfterAnswer(true)}>
-              Đã nhớ, tiếp tục <Kbd className="border-white/25 bg-white/15 text-white">Enter</Kbd>
+              Đã nhớ, tiếp tục <Kbd className="border-[color-mix(in_srgb,var(--accent-fg)_30%,transparent)] bg-[color-mix(in_srgb,var(--accent-fg)_15%,transparent)] text-[var(--accent-fg)]">Enter</Kbd>
             </Button>
           </div>
         </div>

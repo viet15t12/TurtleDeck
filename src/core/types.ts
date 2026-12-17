@@ -74,7 +74,11 @@ export interface Settings {
   ttsVoiceName?: string;
   soundEffects?: boolean;
   soundVolume?: number;
-  theme?: 'system' | 'light' | 'dark';
+  /** 'system' hoặc id theme (xem src/styles/themes/index.ts). */
+  theme?: string;
+  /** Theme dùng khi theme = 'system' và hệ điều hành đang sáng / tối. */
+  systemLightTheme?: string;
+  systemDarkTheme?: string;
   libraryDir?: string;
 }
 

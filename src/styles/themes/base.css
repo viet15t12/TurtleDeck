@@ -1,0 +1,18 @@
+/* src/styles/themes/base.css — Hai theme mặc định (giữ nguyên giao diện cũ). */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#0B0C0E; --bg-sidebar:#111216; --surface:#16181D; --border:#212226;
+  --text:#FAFAFC; --text-muted:#A6ACB8;
+  --accent:#5E6AD2; --accent-fg:#FFFFFF;
+  --success:#22C55E; --warning:#F59E0B; --danger:#EF4444;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg:#FAFAFB; --bg-sidebar:#F3F4F6; --surface:#FFFFFF; --border:#E3E3E4;
+  --text:#0F1115; --text-muted:#4E5461;
+  --accent:#5E6AD2; --accent-fg:#FFFFFF;
+  --success:#16A34A; --warning:#D97706; --danger:#DC2626;
+}

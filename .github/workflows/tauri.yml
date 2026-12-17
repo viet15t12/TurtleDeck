@@ -41,6 +41,8 @@ jobs:
 
       - name: Run Typecheck, Build & Tests
         run: |
+          npm run check:contrast
+          npm run check:hex
           npm run build
           npm run pretest
           node --import ./tools/register-test-hooks.mjs --test --test-concurrency=2

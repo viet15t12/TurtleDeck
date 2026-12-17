@@ -1,62 +1,13 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+/* ── Theme tokens: 11 token gốc nằm trong src/styles/themes/*, alias ở tokens.css ── */
+@import "../../styles/themes/tokens.css";
+@import "../../styles/themes/base.css";
+@import "../../styles/themes/focus.css";
+@import "../../styles/themes/soft-light.css";
+@import "../../styles/themes/soft-dark.css";
 
-/* ── Linear Design Tokens (Dark First + Crisp Light) ── */
-:root,
-[data-theme="dark"] {
-  --bg-canvas: #0B0C0E;
-  --bg-sidebar: #111216;
-  --bg-surface: #16181D;
-  --bg-surface-hover: #1C1F26;
-  --bg-popover: #1E2028;
-
-  --border-subtle: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.20);
-
-  --text-primary: #FAFAFC;
-  --text-secondary: #A6ACB8;
-  --text-tertiary: #737987;
-
-  --accent: #5E6AD2;
-  --accent-hover: #6C77E0;
-  --accent-soft: rgba(94, 106, 210, 0.14);
-  --accent-foreground: #FFFFFF;
-
-  --success: #22C55E;
-  --info: #26B5CE;
-  --warning: #F59E0B;
-  --danger: #EF4444;
-
-  color-scheme: dark;
-}
-
-[data-theme="light"] {
-  --bg-canvas: #FAFAFB;
-  --bg-sidebar: #F3F4F6;
-  --bg-surface: #FFFFFF;
-  --bg-surface-hover: #F4F5F8;
-  --bg-popover: #FFFFFF;
-
-  --border-subtle: rgba(0, 0, 0, 0.09);
-  --border-strong: rgba(0, 0, 0, 0.20);
-
-  --text-primary: #0F1115;
-  --text-secondary: #4E5461;
-  --text-tertiary: #7A8190;
-
-  --accent: #5E6AD2;
-  --accent-hover: #4F5BC4;
-  --accent-soft: rgba(94, 106, 210, 0.10);
-  --accent-foreground: #FFFFFF;
-
-  --success: #16A34A;
-  --info: #0891B2;
-  --warning: #D97706;
-  --danger: #DC2626;
-
-  color-scheme: light;
-}
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --color-canvas: var(--bg-canvas);
@@ -93,6 +44,16 @@
 @layer base {
   * {
     border-color: var(--border-subtle);
+  }
+
+  /* Chuyển màu mượt khi đổi theme */
+  @media (prefers-reduced-motion: no-preference) {
+    *,
+    *::before,
+    *::after {
+      transition-property: background-color, color, border-color;
+      transition-duration: 150ms;
+    }
   }
 
   html,
@@ -156,15 +117,9 @@
   background-color: var(--bg-surface-hover);
   border-color: var(--border-strong);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 2px 10px rgba(0, 0, 0, 0.18);
+    inset 0 1px 0 color-mix(in srgb, var(--text) 6%, transparent),
+    0 2px 10px color-mix(in srgb, var(--text) 8%, transparent);
   transform: translateX(2px);
-}
-
-[data-theme="light"] .choice-option:not(:disabled):not([data-selected="true"]):hover {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .choice-option:not(:disabled):not([data-selected="true"]):hover kbd {
@@ -175,13 +130,13 @@
 
 .choice-option[data-selected="true"] {
   color: var(--text-primary);
-  box-shadow: inset 0 1px 0 rgba(94, 106, 210, 0.25);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 .choice-option[data-selected="true"] kbd {
   background-color: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
+  color: var(--accent-fg);
 }
 
 /* RichText (Markdown + KaTeX + asset images) */

@@ -1,4 +1,5 @@
-/* src/styles/tokens.css — Design tokens phong cách Apple macOS HIG (Light & Dark mode) */
+/* src/styles/tokens.css — Design tokens (không màu nền/chữ/nhấn).
+   Màu --c-* là alias trỏ vào 11 token gốc của theme: xem src/styles/themes/tokens.css. */
 
 :root {
   color-scheme: light;
@@ -39,46 +40,19 @@
   --fs-3xl: 30px;
 
   /* Bảng màu Light Mode — Tinh giản, sáng trong đặc trưng của macOS */
-  --c-bg: #f5f5f7;
-  --c-surface: #ffffff;
-  --c-surface-2: #fafafc;
-  --c-surface-3: #f0f0f2;
-  --c-surface-hover: rgba(0, 0, 0, 0.04);
-  --c-surface-translucent: rgba(255, 255, 255, 0.82);
-  --c-border: rgba(0, 0, 0, 0.08);
-  --c-border-strong: rgba(0, 0, 0, 0.16);
-  --c-border-subtle: rgba(0, 0, 0, 0.04);
-  
-  --c-text: #1d1d1f;
-  --c-text-muted: #86868b;
-  --c-text-tertiary: #a1a1a6;
 
   /* Màu nhấn Apple System Accent: Apple Blue */
-  --c-primary: #0071e3;
-  --c-primary-hover: #0077ed;
-  --c-primary-active: #005bb5;
-  --c-primary-soft: rgba(0, 113, 227, 0.09);
-  --c-primary-light: rgba(0, 113, 227, 0.12);
 
   /* Màu trạng thái chuẩn Apple */
-  --c-danger: #ff3b30;
-  --c-danger-hover: #e03228;
-  --c-danger-soft: rgba(255, 59, 48, 0.10);
-
-  --c-warn: #ff9500;
-  --c-warn-hover: #e58600;
-  --c-warn-soft: rgba(255, 149, 0, 0.12);
-
-  --c-ok: #34c759;
-  --c-ok-hover: #2db34f;
-  --c-ok-soft: rgba(52, 199, 89, 0.12);
 
   --c-teal: #30b0c7;
   --c-indigo: #5856d6;
   --c-purple: #af52de;
 
   /* Vòng sáng focus dịu mắt đặc trưng của macOS */
-  --focus-ring: 0 0 0 3.5px rgba(0, 113, 227, 0.32);
+
+  /* Vòng sáng focus (màu lấy từ --accent của theme) */
+  --focus-ring: 0 0 0 3.5px color-mix(in srgb, var(--accent) 35%, transparent);
 
   /* Đổ bóng khuếch tán đa tầng (Diffuse Ambient Shadows) */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 1px rgba(0, 0, 0, 0.02);
@@ -106,9 +80,6 @@
   --kind-vocab-soft: rgba(255, 149, 0, 0.12);
 
   /* Tương thích biến cũ */
-  --accent: var(--c-primary);
-  --accent-soft: var(--c-primary-soft);
-  --border: var(--c-border);
   --muted: var(--c-text-muted);
   --warn: var(--c-warn);
   --warn-soft: var(--c-warn-soft);
@@ -122,44 +93,12 @@
   color-scheme: dark;
 
   /* Bảng màu Dark Mode — Chiều sâu trầm ấm chuẩn macOS Sonoma / Sequoia */
-  --c-bg: #1c1c1e;
-  --c-surface: #2c2c2e;
-  --c-surface-2: #343438;
-  --c-surface-3: #3e3e44;
-  --c-surface-hover: rgba(255, 255, 255, 0.07);
-  --c-surface-translucent: rgba(44, 44, 46, 0.85);
-  --c-border: rgba(255, 255, 255, 0.09);
-  --c-border-strong: rgba(255, 255, 255, 0.18);
-  --c-border-subtle: rgba(255, 255, 255, 0.05);
-
-  --c-text: #f5f5f7;
-  --c-text-muted: #98989d;
-  --c-text-tertiary: #68686d;
 
   /* Màu nhấn Apple System Accent Dark Mode */
-  --c-primary: #0a84ff;
-  --c-primary-hover: #2892ff;
-  --c-primary-active: #0071e3;
-  --c-primary-soft: rgba(10, 132, 255, 0.16);
-  --c-primary-light: rgba(10, 132, 255, 0.22);
-
-  --c-danger: #ff453a;
-  --c-danger-hover: #ff6961;
-  --c-danger-soft: rgba(255, 69, 58, 0.18);
-
-  --c-warn: #ff9f0a;
-  --c-warn-hover: #ffb340;
-  --c-warn-soft: rgba(255, 159, 10, 0.18);
-
-  --c-ok: #30d158;
-  --c-ok-hover: #48d96e;
-  --c-ok-soft: rgba(48, 209, 88, 0.18);
 
   --c-teal: #64d2ff;
   --c-indigo: #5e5ce6;
   --c-purple: #bf5af2;
-
-  --focus-ring: 0 0 0 3.5px rgba(10, 132, 255, 0.42);
 
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);

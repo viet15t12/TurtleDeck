@@ -1,0 +1,41 @@
+/* src/styles/themes/soft-dark.css — Nhóm Soft, nền tối */
+
+[data-theme="nord-mist"] {
+  color-scheme: dark;
+  --bg:#2E3440; --bg-sidebar:#272C36; --surface:#353B49; --border:#4C566A;
+  --text:#D8DEE9; --text-muted:#A3ADBF;
+  --accent:#88C0D0; --accent-fg:#1F2430;
+  --success:#A3BE8C; --warning:#EBCB8B; --danger:#E592A0;
+}
+
+[data-theme="forest-night"] {
+  color-scheme: dark;
+  --bg:#1B2420; --bg-sidebar:#151D1A; --surface:#222D28; --border:#34443C;
+  --text:#D5E3D9; --text-muted:#9DB3A5;
+  --accent:#7FC8A0; --accent-fg:#0F1A15;
+  --success:#8FD18A; --warning:#E3C16F; --danger:#E58C8C;
+}
+
+[data-theme="ocean-dusk"] {
+  color-scheme: dark;
+  --bg:#14202E; --bg-sidebar:#0F1A26; --surface:#1A2A3B; --border:#2B405A;
+  --text:#D3E2F2; --text-muted:#94ABC4;
+  --accent:#5FB0E8; --accent-fg:#08131F;
+  --success:#6FD0A0; --warning:#E8C56A; --danger:#F08C98;
+}
+
+[data-theme="mocha"] {
+  color-scheme: dark;
+  --bg:#231C18; --bg-sidebar:#1B1512; --surface:#2C2420; --border:#433730;
+  --text:#E6D7C8; --text-muted:#B09D8A;
+  --accent:#E0A06A; --accent-fg:#1B1512;
+  --success:#A8C98A; --warning:#E5C07B; --danger:#E08882;
+}
+
+[data-theme="slate-dim"] {
+  color-scheme: dark;
+  --bg:#22262B; --bg-sidebar:#1B1E22; --surface:#2A2F35; --border:#3B424A;
+  --text:#D0D5DB; --text-muted:#9AA3AD;
+  --accent:#8FA8FF; --accent-fg:#12161C;
+  --success:#86D3A0; --warning:#E6C071; --danger:#EE9090;
+}

@@ -113,10 +113,10 @@ export function ChoiceList({
           if (submitted) {
             if (isCorrectAnswer) {
               stateClass =
-                'border-[var(--success)] bg-[var(--success)]/14 text-[var(--text-primary)]';
+                'border-[var(--success)] bg-[var(--success-soft)] text-[var(--text-primary)]';
             } else if (isSelected && !isCorrectAnswer) {
               stateClass =
-                'border-[var(--danger)] bg-[var(--danger)]/14 text-[var(--text-primary)]';
+                'border-[var(--danger)] bg-[var(--danger-soft)] text-[var(--text-primary)]';
             } else {
               stateClass = 'border-[var(--border-subtle)] bg-[var(--bg-surface)] opacity-55';
             }
@@ -145,12 +145,12 @@ export function ChoiceList({
                       multiple ? 'rounded-[4px]' : 'rounded-full',
                       submitted
                         ? isCorrectAnswer
-                          ? 'border-[var(--success)] bg-[var(--success)] text-white'
+                          ? 'border-[var(--success)] bg-[var(--success)] text-[var(--bg)]'
                           : isSelected && !isCorrectAnswer
-                            ? 'border-[var(--danger)] bg-[var(--danger)] text-white'
+                            ? 'border-[var(--danger)] bg-[var(--danger)] text-[var(--bg)]'
                             : 'border-[var(--border-strong)] bg-transparent'
                         : isSelected
-                          ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                          ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]'
                           : 'border-[var(--border-strong)] bg-transparent'
                     )}
                   >
@@ -160,7 +160,7 @@ export function ChoiceList({
                       )
                     ) : (
                       (isSelected || (submitted && isCorrectAnswer)) && (
-                        <span className="h-[7px] w-[7px] rounded-full bg-white" />
+                        <span className="h-[7px] w-[7px] rounded-full bg-current" />
                       )
                     )}
                   </span>

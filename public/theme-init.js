@@ -1,26 +1,42 @@
 // public/theme-init.js — Áp dụng theme ngay khi nạp trang (tránh nháy màu, tuân thủ CSP script-src 'self').
+// Danh sách id phải khớp src/styles/themes/index.ts (có test kiểm tra).
 (function () {
-  try {
-    var stored = localStorage.getItem('studyapp_theme') || 'dark';
-    function applyTheme(mode) {
-      var isDark =
-        mode === 'dark' ||
-        (mode === 'system' &&
-          window.matchMedia &&
-          window.matchMedia('(prefers-color-scheme: dark)').matches);
-      var resolved = isDark ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', resolved);
-      document.documentElement.classList.toggle('dark', isDark);
+  var DARK = ['dark', 'obsidian-hc', 'amber-terminal', 'signal-yellow', 'nord-mist', 'forest-night', 'ocean-dusk', 'mocha', 'slate-dim'];
+  var LIGHT = ['light', 'paper-hc', 'sepia-paper', 'sakura-dawn', 'lavender-haze', 'mint-paper', 'eink-gray'];
+
+  function read(key, fallback) {
+    try {
+      return localStorage.getItem(key) || fallback;
+    } catch (_) {
+      return fallback;
     }
-    applyTheme(stored);
+  }
+  function isKnown(id) {
+    return DARK.indexOf(id) >= 0 || LIGHT.indexOf(id) >= 0;
+  }
+  function prefersDark() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function resolve(mode) {
+    if (mode === 'system') {
+      var pick = prefersDark() ? read('studyapp_theme_dark', 'dark') : read('studyapp_theme_light', 'light');
+      return isKnown(pick) ? pick : prefersDark() ? 'dark' : 'light';
+    }
+    return isKnown(mode) ? mode : 'dark';
+  }
+  function apply() {
+    var id = resolve(read('studyapp_theme', 'dark'));
+    var root = document.documentElement;
+    root.setAttribute('data-theme', id);
+    root.classList.toggle('dark', DARK.indexOf(id) >= 0);
+  }
+
+  try {
+    apply();
     if (window.matchMedia) {
-      window
-        .matchMedia('(prefers-color-scheme: dark)')
-        .addEventListener('change', function () {
-          var cur = localStorage.getItem('studyapp_theme') || 'dark';
-          if (cur === 'system') applyTheme('system');
-        });
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+        if (read('studyapp_theme', 'dark') === 'system') apply();
+      });
     }
   } catch (_) {}
 })();
-

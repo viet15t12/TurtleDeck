@@ -981,7 +981,7 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
                   onClick={() => handleSubmit()}
                 >
                   <span>Kiểm tra</span>
-                  <Kbd className="border-white/25 bg-white/15 text-white">Enter</Kbd>
+                  <Kbd className="border-[color-mix(in_srgb,var(--accent-fg)_30%,transparent)] bg-[color-mix(in_srgb,var(--accent-fg)_15%,transparent)] text-[var(--accent-fg)]">Enter</Kbd>
                 </Button>
               ) : (
                 <Button

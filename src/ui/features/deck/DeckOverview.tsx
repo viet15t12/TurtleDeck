@@ -302,7 +302,7 @@ export function DeckOverview({ uid }: { uid: number }) {
                 className={cn(
                   'flex h-[15px] w-[15px] items-center justify-center rounded-[4px] border cursor-pointer',
                   allSelected
-                    ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]'
                     : 'border-[var(--border-strong)] bg-transparent hover:border-[var(--text-secondary)]'
                 )}
                 aria-label="Chọn tất cả chủ đề"
@@ -360,7 +360,7 @@ export function DeckOverview({ uid }: { uid: number }) {
                     className={cn(
                       'flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-[4px] border',
                       checked
-                        ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                        ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]'
                         : 'border-[var(--border-strong)] bg-transparent'
                     )}
                   >
@@ -413,16 +413,16 @@ export function DeckOverview({ uid }: { uid: number }) {
             disabled={!modeAvail.srs.available}
             title={modeAvail.srs.reason || 'Học theo lịch lặp lại ngắt quãng SRS'}
             onClick={startSrs}
-            className="flex h-[40px] w-full items-center gap-2.5 rounded-[6px] bg-[var(--accent)] px-3 text-[13.5px] font-medium text-white hover:bg-[var(--accent-hover)] disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+            className="flex h-[40px] w-full items-center gap-2.5 rounded-[6px] bg-[var(--accent)] px-3 text-[13.5px] font-medium text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
           >
             <Play className="h-[15px] w-[15px] shrink-0" strokeWidth={1.8} />
             <span className="flex-1 text-left">Học SRS</span>
             {stats && stats.dueTotal > 0 && (
-              <span className="tabular-nums rounded-[4px] bg-white/20 px-1.5 py-0.5 text-[11px]">
+              <span className="tabular-nums rounded-[4px] bg-[color-mix(in_srgb,var(--accent-fg)_20%,transparent)] px-1.5 py-0.5 text-[11px]">
                 {stats.dueTotal}
               </span>
             )}
-            <Kbd className="border-white/25 bg-white/15 text-white">1</Kbd>
+            <Kbd className="border-[color-mix(in_srgb,var(--accent-fg)_30%,transparent)] bg-[color-mix(in_srgb,var(--accent-fg)_15%,transparent)] text-[var(--accent-fg)]">1</Kbd>
           </button>
 
           <button
