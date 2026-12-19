@@ -45,15 +45,18 @@ export function ConflictConfirmDialog({ conflict, onResolve }: ConflictConfirmDi
           <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--danger)]/15 text-[var(--danger)]">
             <AlertTriangle className="h-4 w-4" strokeWidth={1.8} />
           </div>
-          <div className="space-y-1.5">
+          <div className="min-w-0 flex-1 space-y-1.5">
             <DialogTitle className="text-[15px] font-semibold text-[var(--text-primary)]">
               {copy.title}
             </DialogTitle>
-            <DialogDescription className="text-[12.5px] leading-relaxed text-[var(--text-secondary)]">
+            <DialogDescription className="break-words text-[12.5px] leading-relaxed text-[var(--text-secondary)]">
               <span className="font-medium text-[var(--text-primary)]">{conflict.title}</span> — {copy.body}
             </DialogDescription>
             {conflict.localPath && (
-              <p className="truncate font-mono text-[11px] text-[var(--text-tertiary)] select-text">
+              <p
+                title={conflict.localPath}
+                className="truncate rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 font-mono text-[11px] text-[var(--text-tertiary)] select-text"
+              >
                 {conflict.localPath}
               </p>
             )}
