@@ -198,6 +198,16 @@ export const api = {
   unlinkDeck: (locationId, deleteFile = false) => invokeTyped('deck:unlink', { locationId, deleteFile }),
   getDeckLocations: (deckId) => invokeTyped('deck:getLocations', deckId ? { deckId } : undefined),
 
+  // Kho câu hỏi (Catalog)
+  catalogListRepos: () => invokeTyped('catalog:listRepos', undefined),
+  catalogAddRepo: (url, name) => invokeTyped('catalog:addRepo', name ? { url, name } : { url }),
+  catalogRemoveRepo: (repoId) => invokeTyped('catalog:removeRepo', { repoId }),
+  catalogToggleRepo: (repoId, enabled) => invokeTyped('catalog:toggleRepo', { repoId, enabled }),
+  catalogFetchAll: (forceRefresh = false) => invokeTyped('catalog:fetchAll', { forceRefresh }),
+  catalogCheckUpdates: () => invokeTyped('catalog:checkUpdates', undefined),
+  catalogInstallDeck: (repoId, deckId, forceOverwrite = false) =>
+    invokeTyped('catalog:installDeck', { repoId, deckId, forceOverwrite }),
+
   // Đăng ký sự kiện từ backend
   onDeckChanged: (cb) => onEvent('deck:changed', cb),
   onFolderChanged: (cb) => onEvent('folder:changed', cb),

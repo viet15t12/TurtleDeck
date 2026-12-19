@@ -13,6 +13,7 @@ export const ARRAY_CHANNELS = new Set([
   'srs:planSession',
   'folder:getTree',
   'deck:getLocations',
+  'catalog:listRepos',
 ]);
 
 /**
@@ -107,6 +108,15 @@ export const CHANNEL_TO_COMMAND = {
   'remote:status': 'remote_status',
   'remote:broadcast': 'remote_broadcast_state',
   'remote:setPin': 'remote_set_pin',
+
+  // Catalog (Kho câu hỏi)
+  'catalog:listRepos': 'catalog_list_repos',
+  'catalog:addRepo': 'catalog_add_repo',
+  'catalog:removeRepo': 'catalog_remove_repo',
+  'catalog:toggleRepo': 'catalog_toggle_repo',
+  'catalog:fetchAll': 'catalog_fetch_all',
+  'catalog:checkUpdates': 'catalog_check_updates',
+  'catalog:installDeck': 'catalog_install_deck',
 };
 
 /**

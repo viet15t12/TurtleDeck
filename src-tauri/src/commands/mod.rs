@@ -1,6 +1,7 @@
 // src-tauri/src/commands/mod.rs — Đăng ký và tập hợp tất cả các IPC command của ứng dụng
 pub mod asset;
 pub mod backup;
+pub mod catalog;
 pub mod deck;
 pub mod draft;
 pub mod folder;

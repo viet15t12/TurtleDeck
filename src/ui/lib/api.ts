@@ -1,5 +1,15 @@
 import tauriApi from '@platform/tauri-api.js';
-import type { Deck, DeckLocation, Folder, Progress, Settings } from '@core/types';
+import type {
+  CatalogFetchAllResult,
+  CatalogInstallResult,
+  CatalogRepo,
+  CatalogUpdateCheckResult,
+  Deck,
+  DeckLocation,
+  Folder,
+  Progress,
+  Settings,
+} from '@core/types';
 
 export interface OpenDeckResult {
   ok: boolean;
@@ -55,6 +65,13 @@ export interface TurtleDeckApi {
   linkDeck: (deckId: string, targetFolderId?: string | null) => Promise<{ ok?: boolean; code?: string; error?: string }>;
   unlinkDeck: (locationId: string, deleteFile?: boolean) => Promise<{ ok?: boolean; code?: string; error?: string }>;
   getDeckLocations: (deckId?: string) => Promise<DeckLocation[]>;
+  catalogListRepos: () => Promise<CatalogRepo[]>;
+  catalogAddRepo: (url: string, name?: string) => Promise<{ ok?: boolean; repo?: CatalogRepo; deckCount?: number; error?: string }>;
+  catalogRemoveRepo: (repoId: string) => Promise<{ ok?: boolean; error?: string }>;
+  catalogToggleRepo: (repoId: string, enabled: boolean) => Promise<{ ok?: boolean; error?: string }>;
+  catalogFetchAll: (forceRefresh?: boolean) => Promise<CatalogFetchAllResult>;
+  catalogCheckUpdates: () => Promise<CatalogUpdateCheckResult>;
+  catalogInstallDeck: (repoId: string, deckId: string, forceOverwrite?: boolean) => Promise<CatalogInstallResult>;
   onDeckChanged: (cb: (payload: { deckKey?: string; path?: string }) => void) => () => void;
   onFolderChanged: (cb: (payload: unknown) => void) => () => void;
   onDeckMoved: (cb: (payload: unknown) => void) => () => void;

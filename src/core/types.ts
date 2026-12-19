@@ -80,6 +80,86 @@ export interface Settings {
   systemLightTheme?: string;
   systemDarkTheme?: string;
   libraryDir?: string;
+  autoCheckCatalogUpdates?: boolean;
+  catalogRepos?: CatalogRepo[];
+  disabledBuiltinRepos?: string[];
+}
+
+export interface CatalogRepo {
+  id: string;
+  name: string;
+  catalogUrl: string;
+  builtin: boolean;
+  enabled: boolean;
+}
+
+export type CatalogDeckStatus =
+  | 'not_installed'
+  | 'up_to_date'
+  | 'update_available'
+  | 'installed_from_other_repo';
+
+export interface CatalogDeckItem {
+  repoId: string;
+  repoName: string;
+  id: string;
+  path: string;
+  filename: string;
+  title: string;
+  description: string;
+  author: string;
+  kind: string;
+  lang: string[];
+  tags: string[];
+  cardCount: number;
+  createdAt: string;
+  updatedAt: string;
+  size: number;
+  contentHash: string;
+  sha256: string;
+  downloadUrl: string;
+  status: CatalogDeckStatus;
+  locallyModified: boolean;
+  installedFromRepoId?: string | null;
+}
+
+export interface CatalogRepoError {
+  repoId: string;
+  repoName: string;
+  message: string;
+}
+
+export interface CatalogFetchAllResult {
+  ok: boolean;
+  repos: CatalogRepo[];
+  decks: CatalogDeckItem[];
+  repoErrors: CatalogRepoError[];
+  updateCount: number;
+  offline: boolean;
+  error?: string;
+}
+
+export interface CatalogUpdateCheckResult {
+  ok: boolean;
+  updateCount: number;
+  skipped: boolean;
+  offline: boolean;
+}
+
+export type CatalogConflictReason =
+  | 'locally_modified'
+  | 'existing_local_file'
+  | 'other_repo_source';
+
+export interface CatalogInstallResult {
+  ok: boolean;
+  needsConfirm?: boolean;
+  reason?: CatalogConflictReason | null;
+  deckId?: string;
+  repoId?: string;
+  localPath?: string | null;
+  backupPath?: string | null;
+  error?: string | null;
 }
 
 export type EntryStatus = 'loading' | 'ok' | 'error' | 'missing';

@@ -95,6 +95,7 @@ pub fn run() {
                 Arc::clone(&state.package_store),
             );
             let lib_dir = state.get_active_library_dir();
+            let _ = services::catalog::store::cleanup_orphan_tmp_files(&lib_dir);
             watcher.watch_path(&lib_dir);
             if let Ok(mut lock) = state.watcher.lock() {
                 *lock = Some(watcher);
@@ -186,6 +187,14 @@ pub fn run() {
             commands::remote::remote_status,
             commands::remote::remote_broadcast_state,
             commands::remote::remote_set_pin,
+            // Catalog (Kho câu hỏi) commands
+            commands::catalog::catalog_list_repos,
+            commands::catalog::catalog_add_repo,
+            commands::catalog::catalog_remove_repo,
+            commands::catalog::catalog_toggle_repo,
+            commands::catalog::catalog_fetch_all,
+            commands::catalog::catalog_check_updates,
+            commands::catalog::catalog_install_deck,
             // Lifecycle commands
             commands::lifecycle::app_ready,
         ]);
