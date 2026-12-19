@@ -336,10 +336,16 @@ export function planSession(deckOrItems: any, progress: any = {}, now = Date.now
   return planned;
 }
 
-export function reinsertWrong(queue: any[], currentIndexOrItem: any, opts: any = {}): any[] {
+export interface ReinsertWrongOptions {
+  minGap?: number;
+  maxGap?: number;
+  rand?: () => number;
+}
+
+export function reinsertWrong(queue: any[], currentIndexOrItem: any, opts: ReinsertWrongOptions = {}): any[] {
   if (!Array.isArray(queue)) return [];
-  const minGap = Number.isInteger(opts.minGap) ? opts.minGap : 3;
-  const maxGap = Number.isInteger(opts.maxGap) ? opts.maxGap : 6;
+  const minGap: number = typeof opts.minGap === 'number' && Number.isInteger(opts.minGap) ? opts.minGap : 3;
+  const maxGap: number = typeof opts.maxGap === 'number' && Number.isInteger(opts.maxGap) ? opts.maxGap : 6;
   const rand = typeof opts.rand === 'function' ? opts.rand : Math.random;
 
   const span = Math.max(0, maxGap - minGap);

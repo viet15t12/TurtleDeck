@@ -166,6 +166,24 @@ test('planner: câu sai quay lại sau 3–7 câu khác trong cùng phiên', () 
   }
 });
 
+test('planner: reinsertWrong ở vị trí giữa phiên không làm dịch chuyển câu hiện tại', () => {
+  for (const r of [0, 0.5, 0.999]) {
+    const queue = Array.from({ length: 15 }, (_, i) => ({ id: `q-${i + 1}`, retryCount: 0 }));
+    const currentIndex = 8; // q-9 trả lời sai
+    reinsertWrong(queue, currentIndex, { rand: () => r });
+
+    // Câu đang hiển thị và các câu trước đó không được dịch chuyển
+    assert.equal(queue[currentIndex].id, 'q-9');
+    assert.equal(queue[currentIndex - 1].id, 'q-8');
+
+    // Bản chèn lại phải nằm sau currentIndex và tăng retryCount đúng 1 lần
+    const retryIndex = queue.findIndex((item, idx) => idx > currentIndex && item.id === 'q-9');
+    assert.ok(retryIndex > currentIndex, 'Câu sai phải được chèn sau vị trí hiện tại');
+    assert.equal(queue[retryIndex].retry, true);
+    assert.equal(queue[retryIndex].retryCount, 1);
+  }
+});
+
 test('planner: bỏ qua item đã xoá khỏi deck (giữ nguyên tiến độ) và bỏ qua item không hợp lệ', () => {
   const now = 1_700_000_000_000;
   const deck = {

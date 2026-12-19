@@ -264,8 +264,7 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
         if ((q.retryCount || 0) < 3) {
           setQuestions((prev) => {
             const copy = [...prev];
-            const retryQ: StudyQuestion = { ...q, retryCount: (q.retryCount || 0) + 1 };
-            reinsertWrong(copy, retryQ, index);
+            reinsertWrong(copy, index);
             return copy;
           });
         }

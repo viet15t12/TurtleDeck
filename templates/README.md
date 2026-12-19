@@ -142,7 +142,8 @@ Thích hợp cho danh sách từ vựng ngoại ngữ đầy đủ phiên âm, t
 
 Đây là định dạng gốc của Turtle Deck. Bạn có thể tự viết file này hoặc dùng script để sinh hàng ngàn câu hỏi.
 
-- **File mẫu:** [`templates/sample.json`](./sample.json)
+- **Tài liệu đặc tả JSON đầy đủ:** [`HUONG_DAN_XAY_DUNG_JSON.md`](./HUONG_DAN_XAY_DUNG_JSON.md)
+- **File mẫu:** [`templates/sample.json`](./sample.json), [`templates/sample-multilingual.json`](./sample-multilingual.json), [`templates/sample-translate.json`](./sample-translate.json), [`templates/sample-word-order.json`](./sample-word-order.json)
 - **Cấu trúc JSON chuẩn:**
   ```json
   {
