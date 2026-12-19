@@ -6,13 +6,14 @@
 
 ### Ứng dụng học tập Offline-First bằng Flashcard, Trắc nghiệm & Luyện ngôn ngữ
 
-[![Version](https://img.shields.io/badge/Version-0.4.1-teal?logo=git&logoColor=white)](https://github.com/viet15t12/TurtleDeck/releases)
+[![Version](https://img.shields.io/badge/Version-0.6.1-teal?logo=git&logoColor=white)](https://github.com/viet15t12/TurtleDeck/releases)
 [![Platform](https://img.shields.io/badge/Platform-Linux%20(RPM%20%7C%20DEB)%20%7C%20Windows%20(.exe)-blue?logo=linux&logoColor=white)](https://github.com/viet15t12/TurtleDeck/releases)
+[![React](https://img.shields.io/badge/React-19%20%2B%20Vite-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Tauri](https://img.shields.io/badge/Tauri-v2.12-24C8D8?logo=tauri&logoColor=white)](https://tauri.app/)
 [![Rust](https://img.shields.io/badge/Rust-1.80%2B-DEA584?logo=rust&logoColor=white)](https://www.rust-lang.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-7.x%20Strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![SQLite](https://img.shields.io/badge/Database-SQLite%20(rusqlite)-003B57?logo=sqlite&logoColor=white)](https://github.com/rusqlite/rusqlite)
-[![Tests](https://img.shields.io/badge/Tests-209%20JS%20%2B%20Rust%20Passed-brightgreen?logo=node.js&logoColor=white)](./test)
+[![Tests](https://img.shields.io/badge/Tests-229%20JS%20%2B%20Rust%20Passed-brightgreen?logo=node.js&logoColor=white)](./test)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
 <p align="center">
@@ -37,6 +38,7 @@
 - **Offline-First & Bảo mật tuyệt đối**: Dữ liệu bộ thẻ và tiến trình được lưu trữ hoàn toàn cục bộ trên máy tính dưới dạng tệp gói `.sdeck` độc lập và cơ sở dữ liệu SQLite nhúng (`rusqlite`). Không cần tài khoản, không theo dõi người dùng, bảo vệ bằng **Content Security Policy (CSP)** nghiêm ngặt.
 - **Đa dạng dạng bài học**: Hỗ trợ toàn diện từ Flashcard (`card`), Trắc nghiệm 1/nhiều đáp án (`single`, `multi`), Điền khuyết (`fill`), Gõ lệnh (`command`), Từ vựng phát âm TTS (`vocab`), Dịch câu có từ gợi ý (`translate`) và **Sắp xếp từ thành câu đúng (`word-order`)**.
 - **Đa ngôn ngữ & Kết nối linh hoạt**: Hỗ trợ bộ thẻ đa ngôn ngữ (`formatVersion: 2`), dịch nhanh trong phiên học (`Alt+T`), điều khiển từ xa qua điện thoại và chấm bài dịch bằng AI (OpenAI-compatible / Ollama offline).
+- **Giao diện Linear-style hiện đại (React 19 + Tailwind v4)**: Tối giản, sắc nét, hỗ trợ **16 chủ đề màu** (Tập trung & Dịu mắt, kiểm định tương phản WCAG), Command Palette (`Ctrl+K`) và phím tắt toàn diện.
 - **Kiến trúc Tauri v2 & Rust**: Binary thực thi gọn nhẹ (~11 MB), tiêu thụ dưới 60 MB RAM khi chạy và mở cửa sổ trong chưa đầy 0.3 giây.
 
 ---
@@ -51,21 +53,21 @@ Quản lý tập trung mọi bộ thẻ theo cấu trúc cây thư mục phân c
 ---
 
 ### 2. Chi tiết Bộ thẻ & Chế độ học (Deck View)
-Bố cục Split View chuẩn Apple macOS HIG: chọn nhanh chế độ học (Ôn hôm nay, Học thích ứng, Flashcards, Trắc nghiệm, Gõ đáp án, Ghép thẻ, Điền chỗ trống, Nghe–Gõ), lọc theo trạng thái và xem bảng toàn bộ thẻ.
+Bố cục trực quan: chọn nhanh chế độ học (Ôn hôm nay, Học thích ứng, Flashcards, Trắc nghiệm, Gõ đáp án, Ghép thẻ, Điền chỗ trống, Nghe–Gõ), lọc theo trạng thái và xem bảng toàn bộ thẻ.
 
 ![Chi tiết bộ thẻ Deck View](docs/screenshots/02-deck.png)
 
 ---
 
 ### 3. Phiên học Lặp lại ngắt quãng (Session & SRS)
-Hỗ trợ đầy đủ công thức Toán học KaTeX ($\int_0^1 x^2\,dx$), phản hồi tức thì đúng/sai, thanh tiến độ phân đoạn, dịch nhanh câu hỏi (`Alt+T`) và chấm điểm theo thuật toán SM-2.
+Hỗ trợ đầy đủ công thức Toán học KaTeX ($\int_0^1 x^2\,dx$), phân biệt rõ trắc nghiệm 1 đáp án (radio) vs nhiều đáp án (checkbox), phản hồi tức thì đúng/sai, dịch nhanh câu hỏi (`Alt+T`) và chấm điểm theo thuật toán SM-2.
 
 ![Phiên học Flashcard SRS với KaTeX](docs/screenshots/03-session.png)
 
 ---
 
 ### 4. Bài tập Sắp xếp từ thành câu đúng (Word Order)
-Hiển thị gợi ý tiếng Việt qua linh vật rùa `🐢` + bong bóng thoại, vùng trả lời 2 dòng kẻ và ngân hàng từ kèm từ gây nhiễu (`distractors`) với ô xám giữ nguyên vị trí.
+Hiển thị gợi ý tiếng Việt, vùng trả lời ghép từ và ngân hàng từ kèm từ gây nhiễu (`distractors`).
 
 ![Bài tập sắp xếp từ Word Order](docs/screenshots/04-word-order.png)
 
@@ -93,22 +95,29 @@ Thử thách trí nhớ và tốc độ với chế độ ghép đôi từ vựn
 ---
 
 ### 8. Trình soạn thảo bộ thẻ (Deck Editor)
-Tích hợp thanh công cụ ký hiệu toán học trực quan (phân số, căn, tích phân, ma trận…), xem trước theo thời gian thực, hỗ trợ mọi dạng câu hỏi và tự động lưu nháp an toàn.
+Hỗ trợ chuyển đổi mượt mà giữa chế độ **Thủ công (Visual)** và **JSON (CodeMirror 6)** với xem trước KaTeX theo thời gian thực, hỗ trợ mọi dạng câu hỏi và lưu an toàn.
 
 ![Trình soạn thảo bộ thẻ Deck Editor](docs/screenshots/08-editor.png)
 
 ---
 
 ### 9. Báo cáo Thống kê & Phân tích tiến độ (Analytics)
-Theo dõi chuỗi ngày học liên tục (Streak 🔥), biểu đồ số lượt ôn tập hàng ngày bằng Chart.js, Heatmap 90 ngày và danh sách các thẻ khó cần ôn tập lại.
+Theo dõi chuỗi ngày học liên tục (Streak 🔥), biểu đồ số lượt ôn tập hàng ngày, Heatmap và danh sách các thẻ khó cần ôn tập lại.
 
 ![Thống kê học tập và Heatmap](docs/screenshots/09-stats.png)
 
 ---
 
+### 10. Cài đặt & 16 Chủ đề màu (Focus & Soft Themes)
+Chuyển đổi tức thì giữa 16 bộ màu (Sáng / Tối / Tập trung tương phản cao / Dịu mắt) kèm hỗ trợ đồng bộ theo hệ điều hành và phím tắt chuyển nhanh `Ctrl+Shift+]` / `Ctrl+Shift+[`.
+
+![Cài đặt và Bộ chọn 16 chủ đề màu](docs/screenshots/10-themes.png)
+
+---
+
 ## ⚡ Hiệu năng: Tauri v2 vs Electron cũ
 
-| Tiêu chí so sánh | Electron cũ (v0.1.x) | Tauri v2 hiện tại (v0.4.x) | Mức độ cải thiện |
+| Tiêu chí so sánh | Electron cũ (v0.1.x) | Tauri v2 hiện tại (v0.6.x) | Mức độ cải thiện |
 |---|---|---|---|
 | **Dung lượng file cài đặt (RPM / DEB / NSIS)** | ~98 MiB | **~11 MiB** | **Giảm ~89%** 🚀 |
 | **Dung lượng bung ra đĩa (Unpacked)** | ~329 MiB | **~28 MiB** | **Giảm ~91%** 💾 |
@@ -126,18 +135,18 @@ Tải gói cài đặt mới nhất cho **Linux (`.rpm`, `.deb`)** hoặc **Wind
 
 #### 1. Cài đặt qua gói RPM (Fedora / RHEL)
 ```bash
-sudo dnf install ./turtle-deck-0.4.1-1.x86_64.rpm
+sudo dnf install ./turtle-deck-0.6.1-1.x86_64.rpm
 ```
 > [!NOTE]
 > Gói RPM tự động tích hợp biểu tượng desktop, phân loại vào menu **Education**, và đăng ký MIME type `application/x-studydeck` để bạn nhấp đúp vào bất kỳ file `.sdeck` nào là ứng dụng sẽ mở ngay lập tức.
 
 #### 2. Cài đặt qua gói DEB (Ubuntu / Debian / Linux Mint)
 ```bash
-sudo dpkg -i ./turtle-deck_0.4.1_amd64.deb
+sudo dpkg -i ./turtle-deck_0.6.1_amd64.deb
 ```
 
 #### 3. Cài đặt trên Windows
-Tải tệp `turtle-deck_0.4.1_x64-setup.exe` từ [GitHub Releases](https://github.com/viet15t12/TurtleDeck/releases) và chạy trình cài đặt NSIS.
+Tải tệp `turtle-deck_0.6.1_x64-setup.exe` từ [GitHub Releases](https://github.com/viet15t12/TurtleDeck/releases) và chạy trình cài đặt NSIS.
 
 ---
 
@@ -169,8 +178,9 @@ npm run tauri:build
 
 #### Chạy kiểm thử tự động & Kiểm tra kiểu:
 ```bash
-npm run typecheck             # TypeScript strict type checking
-npm test                      # Chạy toàn bộ 209 unit & integration tests (Node.js)
+npm run build                 # TypeScript strict typecheck + Vite production build
+npm run check:contrast        # Kiểm tra độ tương phản WCAG cho 16 theme
+npm test                      # Chạy toàn bộ 229 unit & integration tests (Node.js)
 cd src-tauri && cargo test    # Chạy kiểm thử tự động backend Rust
 cd src-tauri && cargo clippy  # Kiểm tra chất lượng mã nguồn Rust
 ```
@@ -251,11 +261,12 @@ graph TD
 > - 🌐 [`templates/sample-translate.json`](./templates/sample-translate.json): Mẫu bài tập Dịch câu có sử dụng từ gợi ý (`translate`).
 > - 🧩 [`templates/sample-word-order.json`](./templates/sample-word-order.json): Mẫu bài tập Sắp xếp từ thành câu đúng (`word-order`).
 > - 🌍 [`templates/sample-multilingual.json`](./templates/sample-multilingual.json): Mẫu bộ thẻ đa ngôn ngữ (`formatVersion: 2`).
-> - 📘 **Hướng dẫn quy tắc chi tiết:** [`templates/QUY_TAC_TAO_BO_THE.md`](./templates/QUY_TAC_TAO_BO_THE.md).
+> - 📘 **Tài liệu tổng hợp xây dựng `deck.json`:** [`templates/HUONG_DAN_XAY_DUNG_JSON.md`](./templates/HUONG_DAN_XAY_DUNG_JSON.md).
+> - 📗 **Hướng dẫn nhập hàng loạt & quy tắc chung:** [`templates/QUY_TAC_TAO_BO_THE.md`](./templates/QUY_TAC_TAO_BO_THE.md).
 
 ```bash
 # Đóng gói một thư mục nguồn (chứa deck.json và img/) thành file .sdeck:
-node tools/sdeck.mjs pack my-source-folder/ ~/StudyDecks/my-deck.sdeck
+node --import ./tools/register-test-hooks.mjs tools/sdeck.mjs pack my-source-folder/ ~/StudyDecks/my-deck.sdeck
 ```
 
 ---
@@ -264,8 +275,10 @@ node tools/sdeck.mjs pack my-source-folder/ ~/StudyDecks/my-deck.sdeck
 
 | Màn hình | Phím tắt | Chức năng thao tác |
 | :--- | :--- | :--- |
-| **Toàn ứng dụng** | `Ctrl + O` | Mở tệp bộ thẻ `.sdeck` từ đĩa |
+| **Toàn ứng dụng** | `Ctrl + K` | Mở bảng lệnh nhanh (Command Palette) |
+| | `Ctrl + O` | Mở tệp bộ thẻ `.sdeck` từ đĩa |
 | | `Ctrl + ,` | Mở màn hình Cài đặt (Settings) |
+| | `Ctrl + Shift + ]` / `[` | Chuyển nhanh giữa 16 chủ đề màu |
 | | `Esc` | Thoát phiên học hoặc quay lại màn hình chính |
 | **Phiên học (Session)** | `Space` / `Enter` | Lật mặt thẻ Flashcard hoặc nộp/kiểm tra câu trả lời |
 | | `1` – `9` | Chọn đáp án trắc nghiệm, chọn từ (`word-order`) hoặc chấm điểm SRS (`1`–`4`) |
@@ -295,19 +308,19 @@ TurtleDeck/
 │   ├── remote-controller-guide.md
 │   ├── translate-feature.md
 │   └── tauri-dev.md         # Hướng dẫn thiết lập môi trường Tauri
-├── src/                     # Giao diện & Core logic thuần túy (JavaScript/TypeScript)
-│   ├── app.js               # Điểm vào chính của Renderer & Routing
+├── scripts/                 # Script kiểm tra độ tương phản theme & design tokens
+├── src/                     # Giao diện React 19 & Core logic thuần (TypeScript/JS)
 │   ├── core/                # Logic nghiệp vụ thuần (SRS, Parser, Grader, WordOrder, Stats...)
 │   ├── platform/            # Lớp bọc Tauri IPC API (tauri-api.js)
-│   ├── styles/              # CSS tokens, theme tối/sáng và kiểu dáng các màn hình
-│   └── views/               # Các màn hình (Home, Deck, Session, Editor, Stats...)
+│   ├── styles/              # Design tokens & 16 chủ đề màu (src/styles/themes/)
+│   └── ui/                  # Giao diện React 19 (Zustand, Radix UI, Tailwind v4, CodeMirror 6)
 ├── src-tauri/               # Backend native viết bằng Rust (Tauri v2)
 │   ├── Cargo.toml           # Định nghĩa crate Rust & các thư viện tối ưu
 │   ├── tauri.conf.json      # Cấu hình cửa sổ, CSP, bundle và quyền truy cập
 │   └── src/                 # Entry point, IPC commands, SQLite rusqlite, .sdeck services
-├── templates/               # Bộ tệp mẫu (txt, csv, tsv, md, json) & tài liệu quy tắc
-├── test/                    # 209 bài kiểm thử tự động (Unit & Integration)
-└── tools/                   # Bộ công cụ CLI đóng gói, build và chụp ảnh màn hình
+├── templates/               # Bộ tệp mẫu (txt, csv, tsv, md, json) & tài liệu đặc tả JSON
+├── test/                    # 229 bài kiểm thử tự động (Unit & Integration)
+└── tools/                   # Bộ công cụ CLI đóng gói .sdeck và test hooks
 ```
 
 ---

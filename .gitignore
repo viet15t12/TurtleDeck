@@ -14,3 +14,6 @@ __pycache__/
 
 # IDE
 .vscode/
+
+# Local generated decks at repo root
+/*.sdeck
