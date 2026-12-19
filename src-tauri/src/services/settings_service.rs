@@ -74,6 +74,47 @@ pub fn normalize_settings(raw: Value) -> Value {
 
     base.insert("learnSteps".to_string(), Value::Array(learn_steps));
 
+    // Ensure autoCheckCatalogUpdates: bool (default true)
+    let auto_check = base
+        .get("autoCheckCatalogUpdates")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(true);
+    base.insert(
+        "autoCheckCatalogUpdates".to_string(),
+        Value::Bool(auto_check),
+    );
+
+    // Ensure catalogRepos: array of valid repo objects
+    let catalog_repos = base
+        .get("catalogRepos")
+        .and_then(|v| v.as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter(|item| {
+                    item.get("id").and_then(|v| v.as_str()).is_some()
+                        && item.get("catalogUrl").and_then(|v| v.as_str()).is_some()
+                })
+                .cloned()
+                .collect()
+        })
+        .unwrap_or_else(Vec::new);
+    base.insert("catalogRepos".to_string(), Value::Array(catalog_repos));
+
+    // Ensure disabledBuiltinRepos: array of repo ids
+    let disabled_builtin = base
+        .get("disabledBuiltinRepos")
+        .and_then(|v| v.as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|item| item.as_str().map(|s| Value::String(s.to_string())))
+                .collect()
+        })
+        .unwrap_or_else(Vec::new);
+    base.insert(
+        "disabledBuiltinRepos".to_string(),
+        Value::Array(disabled_builtin),
+    );
+
     Value::Object(base)
 }
 

@@ -41,6 +41,10 @@ impl AppPaths {
         })
     }
 
+    pub fn catalog_installed_file(&self) -> PathBuf {
+        self.user_data_dir.join("catalog_installed.json")
+    }
+
     pub fn ensure_dirs(&self) -> std::io::Result<()> {
         std::fs::create_dir_all(&self.user_data_dir)?;
         std::fs::create_dir_all(&self.backups_dir)?;
