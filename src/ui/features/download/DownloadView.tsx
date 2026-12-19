@@ -13,7 +13,7 @@ import {
   Search,
   Trash2,
 } from 'lucide-react';
-import type { CatalogDeckItem, CatalogDeckStatus } from '@core/types';
+import type { CatalogDeckStatus } from '@core/types';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { deckSelectionKey, useCatalogStore } from '@/stores/useCatalogStore';
@@ -56,6 +56,7 @@ export function DownloadView() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [repoFilter, setRepoFilter] = useState<string | null>(null);
+  const [folderFilter, setFolderFilter] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [addRepoOpen, setAddRepoOpen] = useState(false);
 
@@ -65,10 +66,20 @@ export function DownloadView() {
     }
   }, [loadedOnce, fetchAll]);
 
+  const availableFolders = useMemo(() => {
+    const set = new Set<string>();
+    for (const d of decks) {
+      if (repoFilter && d.repoId !== repoFilter) continue;
+      if (d.path?.trim()) set.add(d.path.trim());
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [decks, repoFilter]);
+
   const filteredDecks = useMemo(() => {
     const q = search.trim().toLowerCase();
     return decks.filter((d) => {
       if (repoFilter && d.repoId !== repoFilter) return false;
+      if (folderFilter && (d.path?.trim() || '') !== folderFilter) return false;
       if (statusFilter !== 'all' && d.status !== statusFilter) return false;
       if (!q) return true;
       const haystack = [d.title, d.description, d.author, d.path, d.id, ...(d.tags || [])]
@@ -76,18 +87,7 @@ export function DownloadView() {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [decks, repoFilter, statusFilter, search]);
-
-  const groupedDecks = useMemo(() => {
-    const map = new Map<string, CatalogDeckItem[]>();
-    for (const d of filteredDecks) {
-      const group = d.path?.trim() || 'Thư mục gốc';
-      const list = map.get(group) || [];
-      list.push(d);
-      map.set(group, list);
-    }
-    return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-  }, [filteredDecks]);
+  }, [decks, repoFilter, folderFilter, statusFilter, search]);
 
   const selectedCount = Object.keys(selectedKeys).length;
   const anyInstalling = Object.keys(installingKeys).length > 0;
@@ -265,6 +265,43 @@ export function DownloadView() {
           </div>
         </div>
 
+        {/* Folder quick filter pills */}
+        {availableFolders.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setFolderFilter(null)}
+              className={cn(
+                'inline-flex h-[26px] items-center gap-1 rounded-[6px] border px-2.5 text-[12px] font-medium cursor-pointer',
+                folderFilter === null
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              )}
+            >
+              Tất cả nhóm
+            </button>
+            {availableFolders.map((folder) => {
+              const active = folderFilter === folder;
+              return (
+                <button
+                  key={folder}
+                  type="button"
+                  onClick={() => setFolderFilter(active ? null : folder)}
+                  className={cn(
+                    'inline-flex h-[26px] items-center gap-1.5 rounded-[6px] border px-2.5 text-[12px] font-medium cursor-pointer',
+                    active
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  )}
+                >
+                  <Folder className="h-3 w-3" strokeWidth={1.7} />
+                  <span>{folder.split('/').join(' / ')}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* Offline banner when stale decks are still displayed */}
         {offline && decks.length > 0 && (
           <div className="flex items-center justify-between gap-3 rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-[12px] text-[var(--text-secondary)]">
@@ -317,44 +354,32 @@ export function DownloadView() {
               Thử lại
             </Button>
           </div>
-        ) : groupedDecks.length === 0 ? (
+        ) : filteredDecks.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-14 text-[var(--text-secondary)]">
             <span className="text-[13px]">Không có bộ thẻ nào phù hợp bộ lọc hiện tại.</span>
           </div>
         ) : (
-          <div className="space-y-5">
-            {groupedDecks.map(([groupName, groupItems]) => (
-              <section key={groupName} className="space-y-2">
-                <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wide text-[var(--text-tertiary)]">
-                  <Folder className="h-3.5 w-3.5" strokeWidth={1.7} />
-                  <span>{groupName.split('/').join(' / ')}</span>
-                  <span className="font-normal">({groupItems.length})</span>
-                </div>
-
-                <div
-                  className={cn(
-                    viewMode === 'grid'
-                      ? 'grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
-                      : 'space-y-2'
-                  )}
-                >
-                  {groupItems.map((deck) => {
-                    const key = deckSelectionKey(deck.repoId, deck.id);
-                    return (
-                      <DeckCatalogCard
-                        key={key}
-                        deck={deck}
-                        viewMode={viewMode}
-                        selected={Boolean(selectedKeys[key])}
-                        installing={Boolean(installingKeys[key])}
-                        onToggleSelect={() => toggleSelect(deck.repoId, deck.id)}
-                        onInstall={() => void installDeck(deck.repoId, deck.id, false)}
-                      />
-                    );
-                  })}
-                </div>
-              </section>
-            ))}
+          <div
+            className={cn(
+              viewMode === 'grid'
+                ? 'grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+                : 'space-y-2'
+            )}
+          >
+            {filteredDecks.map((deck) => {
+              const key = deckSelectionKey(deck.repoId, deck.id);
+              return (
+                <DeckCatalogCard
+                  key={key}
+                  deck={deck}
+                  viewMode={viewMode}
+                  selected={Boolean(selectedKeys[key])}
+                  installing={Boolean(installingKeys[key])}
+                  onToggleSelect={() => toggleSelect(deck.repoId, deck.id)}
+                  onInstall={() => void installDeck(deck.repoId, deck.id, false)}
+                />
+              );
+            })}
           </div>
         )}
       </div>

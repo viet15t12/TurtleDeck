@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronUp,
   Download,
+  Folder,
   HardDrive,
   Layers,
   Loader2,
@@ -66,6 +67,12 @@ export function DeckCatalogCard({
 
   const statusBadges = (
     <>
+      {deck.path && (
+        <span className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+          <Folder className="h-3 w-3 text-[var(--text-tertiary)]" strokeWidth={1.7} />
+          <span>{deck.path.split('/').join(' / ')}</span>
+        </span>
+      )}
       <span className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
         {KIND_LABELS[deck.kind] || deck.kind}
       </span>
