@@ -5,6 +5,8 @@ import {
   CloudOff,
   Download,
   Folder,
+  LayoutGrid,
+  List,
   Loader2,
   Plus,
   RefreshCw,
@@ -54,6 +56,7 @@ export function DownloadView() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [repoFilter, setRepoFilter] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [addRepoOpen, setAddRepoOpen] = useState(false);
 
   useEffect(() => {
@@ -91,7 +94,7 @@ export function DownloadView() {
 
   return (
     <div className="relative flex h-full flex-col">
-      <div className="mx-auto w-full max-w-[960px] flex-1 space-y-5 p-6 pb-24">
+      <div className="mx-auto w-full max-w-[1440px] flex-1 space-y-5 px-6 py-5 pb-24">
         {/* Header toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -212,22 +215,53 @@ export function DownloadView() {
             />
           </div>
 
-          <div className="inline-flex rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
-            {STATUS_TABS.map((tab) => (
+          <div className="flex items-center gap-2">
+            <div className="inline-flex rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
+              {STATUS_TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setStatusFilter(tab.id)}
+                  className={cn(
+                    'h-[26px] rounded-[4px] px-2.5 text-[12px] font-medium cursor-pointer',
+                    statusFilter === tab.id
+                      ? 'bg-[var(--bg-surface-hover)] text-[var(--text-primary)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  )}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="inline-flex rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
               <button
-                key={tab.id}
                 type="button"
-                onClick={() => setStatusFilter(tab.id)}
+                onClick={() => setViewMode('grid')}
+                title="Dạng lưới (ô thẻ)"
                 className={cn(
-                  'h-[26px] rounded-[4px] px-2.5 text-[12px] font-medium cursor-pointer',
-                  statusFilter === tab.id
+                  'flex h-[26px] w-[28px] items-center justify-center rounded-[4px] cursor-pointer',
+                  viewMode === 'grid'
                     ? 'bg-[var(--bg-surface-hover)] text-[var(--text-primary)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
                 )}
               >
-                {tab.label}
+                <LayoutGrid className="h-3.5 w-3.5" strokeWidth={1.7} />
               </button>
-            ))}
+              <button
+                type="button"
+                onClick={() => setViewMode('list')}
+                title="Dạng danh sách"
+                className={cn(
+                  'flex h-[26px] w-[28px] items-center justify-center rounded-[4px] cursor-pointer',
+                  viewMode === 'list'
+                    ? 'bg-[var(--bg-surface-hover)] text-[var(--text-primary)]'
+                    : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
+                )}
+              >
+                <List className="h-3.5 w-3.5" strokeWidth={1.7} />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -297,13 +331,20 @@ export function DownloadView() {
                   <span className="font-normal">({groupItems.length})</span>
                 </div>
 
-                <div className="space-y-2">
+                <div
+                  className={cn(
+                    viewMode === 'grid'
+                      ? 'grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+                      : 'space-y-2'
+                  )}
+                >
                   {groupItems.map((deck) => {
                     const key = deckSelectionKey(deck.repoId, deck.id);
                     return (
                       <DeckCatalogCard
                         key={key}
                         deck={deck}
+                        viewMode={viewMode}
                         selected={Boolean(selectedKeys[key])}
                         installing={Boolean(installingKeys[key])}
                         onToggleSelect={() => toggleSelect(deck.repoId, deck.id)}
@@ -321,7 +362,7 @@ export function DownloadView() {
       {/* Floating batch action bar */}
       {selectedCount > 0 && (
         <div className="sticky bottom-0 border-t border-[var(--border-subtle)] bg-[var(--bg-sidebar)]/95 px-6 py-3 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-[960px] items-center justify-between gap-3">
+          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3">
             <span className="text-[13px] font-medium text-[var(--text-primary)]">
               Đã chọn {selectedCount} bộ thẻ
             </span>
