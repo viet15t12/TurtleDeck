@@ -4,6 +4,7 @@ import type { DeckKind, SessionConfig } from '@core/types';
 export type AppRoute =
   | { name: 'home'; view: 'all' | 'today'; folderId: string | null }
   | { name: 'deck'; uid: number }
+  | { name: 'download' }
   | { name: 'stats' }
   | { name: 'settings' }
   | { name: 'editor'; uid: number; itemId?: string | null }

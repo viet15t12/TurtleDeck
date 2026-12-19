@@ -9,19 +9,23 @@ import { ExamView } from '@/features/exam/ExamView';
 import { DeckEditor } from '@/features/editor/DeckEditor';
 import { StatsView } from '@/features/stats/StatsView';
 import { SettingsView } from '@/features/settings/SettingsView';
+import { DownloadView } from '@/features/download/DownloadView';
 import { useLibraryStore } from '@/stores/useLibraryStore';
 import { useRouterStore } from '@/stores/useRouterStore';
+import { useCatalogStore } from '@/stores/useCatalogStore';
 
 export function App() {
   const route = useRouterStore((s) => s.route);
   const bootstrap = useLibraryStore((s) => s.bootstrap);
   const subscribeWatcherEvents = useLibraryStore((s) => s.subscribeWatcherEvents);
+  const checkUpdatesBackground = useCatalogStore((s) => s.checkUpdatesBackground);
 
   useEffect(() => {
     const unsub = subscribeWatcherEvents();
     void bootstrap();
+    void checkUpdatesBackground();
     return unsub;
-  }, [bootstrap, subscribeWatcherEvents]);
+  }, [bootstrap, subscribeWatcherEvents, checkUpdatesBackground]);
 
   return (
     <AppShell>
@@ -32,6 +36,7 @@ export function App() {
       {route.name === 'match' && <MatchView uid={route.uid} config={route.config} />}
       {route.name === 'exam' && <ExamView uid={route.uid} config={route.config} />}
       {route.name === 'editor' && <DeckEditor uid={route.uid} />}
+      {route.name === 'download' && <DownloadView />}
       {route.name === 'settings' && <SettingsView />}
       {route.name === 'stats' && <StatsView />}
     </AppShell>

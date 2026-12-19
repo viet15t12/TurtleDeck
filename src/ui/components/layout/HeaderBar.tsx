@@ -66,6 +66,8 @@ export function HeaderBar() {
     } else {
       title = 'Tất cả bộ thẻ';
     }
+  } else if (route.name === 'download') {
+    title = 'Kho câu hỏi';
   } else if (route.name === 'deck') {
     const entry = entries.find((e) => e.uid === route.uid);
     title = entry?.deck?.meta?.title || fileName(entry?.path);

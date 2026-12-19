@@ -350,6 +350,28 @@ export function SettingsView() {
             </div>
 
             <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-[14px] font-semibold text-[var(--text-primary)]">
+                    Tự động kiểm tra cập nhật kho câu hỏi
+                  </div>
+                  <div className="text-[12px] text-[var(--text-secondary)]">
+                    Kiểm tra ngầm khi mở ứng dụng (cache 4 giờ) và hiển thị thông báo trên thanh bên.
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={settings.autoCheckCatalogUpdates !== false}
+                  onChange={(e) => {
+                    void updateSettings({ autoCheckCatalogUpdates: e.target.checked });
+                    toast.success('Đã lưu cài đặt kiểm tra kho câu hỏi');
+                  }}
+                  className="h-4 w-4 accent-[var(--accent)] cursor-pointer"
+                />
+              </div>
+            </div>
+
+            <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-[14px] font-semibold text-[var(--text-primary)]">

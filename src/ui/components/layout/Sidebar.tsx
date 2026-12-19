@@ -4,6 +4,7 @@ import {
   BarChart3,
   CalendarClock,
   ChevronRight,
+  CloudDownload,
   Folder as FolderIcon,
   FolderOpen,
   FolderPlus,
@@ -22,6 +23,7 @@ import { useRouterStore } from '@/stores/useRouterStore';
 import { useFolderStore } from '@/stores/useFolderStore';
 import { useLibraryStore } from '@/stores/useLibraryStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
+import { useCatalogStore } from '@/stores/useCatalogStore';
 import { useAllDeckStats } from '@/hooks/useDeckStats';
 import { Kbd } from '@/components/common/Kbd';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -232,6 +234,7 @@ export function Sidebar() {
   const totalDecks = useLibraryStore((s) => s.entries.filter((e) => e.status === 'ok').length);
   const resolvedTheme = useSettingsStore((s) => s.resolvedTheme);
   const toggleTheme = useSettingsStore((s) => s.toggleTheme);
+  const catalogUpdateCount = useCatalogStore((s) => s.updateCount);
   const { totalDueToday } = useAllDeckStats();
 
   const [creatingFolder, setCreatingFolder] = useState(false);
@@ -257,6 +260,7 @@ export function Sidebar() {
 
   const isToday = route.name === 'home' && route.view === 'today' && !route.folderId;
   const isAllDecks = route.name === 'home' && route.view === 'all' && !route.folderId;
+  const isDownload = route.name === 'download';
 
   return (
     <aside className="flex h-full w-[244px] shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] select-none">
@@ -345,6 +349,34 @@ export function Sidebar() {
           />
           <span className="flex-1 text-left">Tất cả bộ thẻ</span>
           <span className="tabular-nums text-[11px] text-[var(--text-tertiary)]">{totalDecks}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate({ name: 'download' })}
+          className={cn(
+            'flex h-[32px] w-full items-center gap-2 rounded-[6px] px-2 text-[13.5px] cursor-pointer',
+            isDownload
+              ? 'bg-[var(--bg-surface-hover)] text-[var(--text-primary)] font-medium'
+              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]/70 hover:text-[var(--text-primary)]'
+          )}
+        >
+          <CloudDownload
+            className={cn(
+              'h-[15px] w-[15px]',
+              isDownload ? 'text-[var(--accent)]' : 'text-[var(--text-tertiary)]'
+            )}
+            strokeWidth={1.6}
+          />
+          <span className="flex-1 text-left">Kho câu hỏi</span>
+          {catalogUpdateCount > 0 && (
+            <span
+              title={`${catalogUpdateCount} bộ thẻ có bản cập nhật mới`}
+              className="tabular-nums rounded-[4px] bg-[var(--accent-soft)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--accent)]"
+            >
+              {catalogUpdateCount}
+            </span>
+          )}
         </button>
       </nav>
 
