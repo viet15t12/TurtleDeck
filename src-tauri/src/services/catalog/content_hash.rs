@@ -1,8 +1,9 @@
 // src-tauri/src/services/catalog/content_hash.rs — Thuật toán contentHash canonical dùng chung Node/Rust
 use crate::error::{AppError, AppResult};
+use crate::services::package_store::{LIMITS_DECK_JSON, LIMITS_ENTRIES, LIMITS_TOTAL};
 use sha2::{Digest, Sha256};
-use std::fs;
-use std::io::{Cursor, Read};
+use std::fs::File;
+use std::io::{Cursor, Read, Seek};
 use std::path::Path;
 use zip::ZipArchive;
 
@@ -44,14 +45,24 @@ where
     format!("{:x}", hasher.finalize())
 }
 
-pub fn compute_content_hash_from_sdeck_bytes(bytes: &[u8]) -> AppResult<String> {
-    let cursor = Cursor::new(bytes);
-    let mut archive = ZipArchive::new(cursor)
+pub fn compute_content_hash_and_deck_json_from_reader<R: Read + Seek>(
+    reader: R,
+) -> AppResult<(String, Option<String>)> {
+    let mut archive = ZipArchive::new(reader)
         .map_err(|e| AppError::Custom(format!("Không đọc được gói .sdeck: {e}")))?;
 
+    if archive.len() > LIMITS_ENTRIES {
+        return Err(AppError::Custom(format!(
+            "Gói .sdeck vượt quá giới hạn số entry cho phép ({LIMITS_ENTRIES})."
+        )));
+    }
+
     let mut entries: Vec<(String, Vec<u8>)> = Vec::new();
+    let mut total_decompressed: u64 = 0;
+    let mut deck_json_text: Option<String> = None;
+
     for i in 0..archive.len() {
-        let mut file = archive
+        let file = archive
             .by_index(i)
             .map_err(|e| AppError::Custom(format!("Lỗi đọc entry trong .sdeck: {e}")))?;
         if file.is_dir() {
@@ -60,19 +71,48 @@ pub fn compute_content_hash_from_sdeck_bytes(bytes: &[u8]) -> AppResult<String> 
         let Some(norm_name) = normalize_entry_path(file.name()) else {
             continue;
         };
-        let mut buf = Vec::with_capacity(file.size().min(1024 * 1024) as usize);
-        file.read_to_end(&mut buf)
+
+        let remaining = LIMITS_TOTAL.saturating_sub(total_decompressed);
+        let entry_cap = if norm_name == "deck.json" {
+            remaining.min(LIMITS_DECK_JSON)
+        } else {
+            remaining
+        };
+
+        let mut buf = Vec::new();
+        file.take(entry_cap.saturating_add(1))
+            .read_to_end(&mut buf)
             .map_err(|e| AppError::Custom(format!("Lỗi giải nén {norm_name}: {e}")))?;
+
+        if (buf.len() as u64) > entry_cap {
+            return Err(AppError::Custom(
+                "Gói .sdeck vượt quá giới hạn dung lượng giải nén cho phép (chống zip-bomb)."
+                    .into(),
+            ));
+        }
+
+        total_decompressed = total_decompressed.saturating_add(buf.len() as u64);
+        if norm_name == "deck.json" {
+            let text = String::from_utf8(buf.clone())
+                .map_err(|_| AppError::Custom("deck.json không phải UTF-8 hợp lệ.".into()))?;
+            deck_json_text = Some(text);
+        }
         entries.push((norm_name, buf));
     }
 
-    Ok(compute_content_hash_from_entries(entries))
+    Ok((compute_content_hash_from_entries(entries), deck_json_text))
+}
+
+pub fn compute_content_hash_from_sdeck_bytes(bytes: &[u8]) -> AppResult<String> {
+    let (hash, _) = compute_content_hash_and_deck_json_from_reader(Cursor::new(bytes))?;
+    Ok(hash)
 }
 
 pub fn compute_content_hash_from_sdeck_path(path: &Path) -> AppResult<String> {
-    let bytes = fs::read(path)
+    let file = File::open(path)
         .map_err(|e| AppError::Custom(format!("Không đọc được file .sdeck: {e}")))?;
-    compute_content_hash_from_sdeck_bytes(&bytes)
+    let (hash, _) = compute_content_hash_and_deck_json_from_reader(file)?;
+    Ok(hash)
 }
 
 #[cfg(test)]

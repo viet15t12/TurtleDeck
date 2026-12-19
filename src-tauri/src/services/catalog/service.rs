@@ -3,7 +3,7 @@ use crate::db::repositories::deck_location::DeckLocationRepository;
 use crate::db::repositories::folder::FolderRepository;
 use crate::error::{AppError, AppResult};
 use crate::services::catalog::content_hash::{
-    compute_content_hash_from_sdeck_bytes, compute_content_hash_from_sdeck_path,
+    compute_content_hash_and_deck_json_from_reader, compute_content_hash_from_sdeck_path,
 };
 use crate::services::catalog::security::{
     is_allowed_host_and_scheme, sanitize_filename, sanitize_virtual_path, validate_download_url,
@@ -19,7 +19,7 @@ use crate::services::catalog::types::{
     DEFAULT_BACKUP_MAX_PER_DECK, MAX_CATALOG_JSON_BYTES, SUPPORTED_CATALOG_SCHEMA_VERSION,
 };
 use crate::services::library_service::scan_library_recursively;
-use crate::services::package_store::{read_package_meta, LIMITS_TOTAL};
+use crate::services::package_store::{LIMITS_DECK_JSON, LIMITS_TOTAL};
 use crate::services::settings_service::load_settings;
 use crate::state::AppState;
 use futures_util::StreamExt;
@@ -29,14 +29,37 @@ use reqwest::{Client, StatusCode};
 use rusqlite::{params, Connection};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
-use std::fs;
-use std::io::Write;
+use std::fs::{self, File};
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use url::Url;
+use zip::ZipArchive;
 
 const MAX_REDIRECTS: usize = 3;
 const HTTP_TIMEOUT_SECS: u64 = 15;
+
+struct TmpFileGuard {
+    path: PathBuf,
+    armed: bool,
+}
+
+impl TmpFileGuard {
+    fn new(path: PathBuf) -> Self {
+        Self { path, armed: true }
+    }
+    fn disarm(&mut self) {
+        self.armed = false;
+    }
+}
+
+impl Drop for TmpFileGuard {
+    fn drop(&mut self) {
+        if self.armed {
+            let _ = fs::remove_file(&self.path);
+        }
+    }
+}
 
 fn allow_localhost_for_tests() -> bool {
     cfg!(test)
@@ -95,9 +118,11 @@ fn parse_and_validate_catalog(bytes: &[u8]) -> AppResult<RemoteCatalog> {
     let schema_version = raw
         .get("schemaVersion")
         .and_then(|v| v.as_u64())
-        .ok_or_else(|| AppError::Custom("catalog.json thiếu trường schemaVersion.".into()))?
-        as u32;
-    if schema_version > SUPPORTED_CATALOG_SCHEMA_VERSION {
+        .ok_or_else(|| AppError::Custom("catalog.json thiếu trường schemaVersion.".into()))?;
+    if schema_version == 0 {
+        return Err(AppError::Custom("catalog.json có schemaVersion không hợp lệ (0).".into()));
+    }
+    if schema_version > SUPPORTED_CATALOG_SCHEMA_VERSION as u64 {
         return Err(AppError::Custom(format!(
             "Kho câu hỏi này dùng schema v{schema_version}, yêu cầu phiên bản TurtleDeck mới hơn."
         )));
@@ -178,25 +203,33 @@ pub async fn validate_and_fetch_repo(
     }
 }
 
+fn read_deck_id_from_sdeck_file(path: &Path) -> Option<String> {
+    let file = File::open(path).ok()?;
+    let mut archive = ZipArchive::new(file).ok()?;
+    let entry = archive.by_name("deck.json").ok()?;
+    let mut buf = Vec::new();
+    entry
+        .take(LIMITS_DECK_JSON.saturating_add(1))
+        .read_to_end(&mut buf)
+        .ok()?;
+    if (buf.len() as u64) > LIMITS_DECK_JSON {
+        return None;
+    }
+    let text = String::from_utf8(buf).ok()?;
+    let val: serde_json::Value = serde_json::from_str(text.trim_start_matches('\u{feff}')).ok()?;
+    val.get("meta")
+        .and_then(|m| m.get("id"))
+        .and_then(|v| v.as_str())
+        .map(|s| s.to_string())
+}
+
 fn scan_local_deck_ids(library_dir: &Path) -> HashMap<String, PathBuf> {
     let mut files = Vec::new();
-    scan_library_recursively(library_dir, library_dir, 0, &mut files, 1000);
+    scan_library_recursively(library_dir, library_dir, 0, &mut files, 2000);
     let mut by_id = HashMap::new();
     for f in files {
-        if let Ok(raw_bytes) = fs::read(&f.full_path) {
-            if let Ok(deck_text) = read_package_meta(&raw_bytes) {
-                if let Ok(val) = serde_json::from_str::<serde_json::Value>(
-                    deck_text.trim_start_matches('\u{feff}'),
-                ) {
-                    if let Some(id) = val
-                        .get("meta")
-                        .and_then(|m| m.get("id"))
-                        .and_then(|v| v.as_str())
-                    {
-                        by_id.insert(id.to_string(), f.full_path);
-                    }
-                }
-            }
+        if let Some(id) = read_deck_id_from_sdeck_file(&f.full_path) {
+            by_id.insert(id, f.full_path);
         }
     }
     by_id
@@ -227,11 +260,11 @@ fn build_deck_view(
 ) -> CatalogDeckView {
     let (status, locally_modified, installed_from_repo_id) = match installed_entry {
         Some((inst, Some(local_path))) => {
-            let actual_hash = compute_content_hash_from_sdeck_path(&local_path).ok();
-            let modified = actual_hash
-                .as_deref()
-                .map(|h| h != inst.installed_content_hash)
-                .unwrap_or(false);
+            // Fail-closed: nếu file cục bộ tồn tại nhưng không đọc/hash được thì coi là đã sửa cục bộ
+            let modified = match compute_content_hash_from_sdeck_path(&local_path) {
+                Ok(h) => h != inst.installed_content_hash,
+                Err(_) => true,
+            };
             if inst.repo_id != repo.id {
                 (
                     CatalogDeckStatus::InstalledFromOtherRepo,
@@ -334,6 +367,7 @@ pub async fn fetch_all_catalogs(
                 );
             }
             Ok(FetchCatalogOutcome::NotModified) => {
+                // fetch_all_catalogs luôn lấy metadata đầy đủ (ETag/304 dùng trong check_updates_background)
                 any_success = true;
             }
             Err(err) => {
@@ -393,7 +427,7 @@ pub async fn check_updates_background(state: &AppState) -> AppResult<CatalogUpda
     let installed_path = state.paths.catalog_installed_file();
     let mut store = load_installed_store(&installed_path);
     let library_dir = state.get_active_library_dir();
-    let local_by_id = scan_local_deck_ids(&library_dir);
+    let mut local_by_id: Option<HashMap<String, PathBuf>> = None;
     let now = now_ms();
     let allow_local = allow_localhost_for_tests();
 
@@ -439,12 +473,12 @@ pub async fn check_updates_background(state: &AppState) -> AppResult<CatalogUpda
             Ok(FetchCatalogOutcome::Fetched { catalog, etag }) => {
                 any_fetched = true;
                 all_failed = false;
+                let id_map = local_by_id.get_or_insert_with(|| scan_local_deck_ids(&library_dir));
                 let mut repo_updates = 0usize;
                 for remote in &catalog.decks {
                     if let Some(inst) = store.decks.get_mut(&remote.id) {
                         if inst.repo_id == repo.id {
-                            if resolve_installed_file_path(&library_dir, inst, &local_by_id)
-                                .is_some()
+                            if resolve_installed_file_path(&library_dir, inst, id_map).is_some()
                                 && inst.installed_content_hash != remote.content_hash
                             {
                                 repo_updates += 1;
@@ -489,14 +523,14 @@ fn ensure_virtual_folder_path(conn: &Connection, segments: &[String]) -> AppResu
         let existing: Option<String> = match &parent_id {
             Some(pid) => conn
                 .query_row(
-                    "SELECT id FROM folders WHERE parent_id = ?1 AND name = ?2 LIMIT 1",
+                    "SELECT id FROM folders WHERE parent_id = ?1 AND name = ?2 COLLATE NOCASE LIMIT 1",
                     params![pid, seg],
                     |r| r.get(0),
                 )
                 .ok(),
             None => conn
                 .query_row(
-                    "SELECT id FROM folders WHERE parent_id IS NULL AND name = ?1 LIMIT 1",
+                    "SELECT id FROM folders WHERE parent_id IS NULL AND name = ?1 COLLATE NOCASE LIMIT 1",
                     params![seg],
                     |r| r.get(0),
                 )
@@ -527,6 +561,11 @@ fn ensure_deck_row_exists(
         .first()
         .map(|s| s.as_str())
         .unwrap_or("vi");
+    // Tránh lỗi UNIQUE(file_path) nếu ghi đè file cùng tên nhưng khác meta.id
+    conn.execute(
+        "UPDATE decks SET file_path = NULL WHERE file_path = ?1 AND id <> ?2",
+        params![fp, deck.id],
+    )?;
     conn.execute(
         "INSERT INTO decks (id, file_path, title, kind, lang, description, version, created_at, updated_at)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1, ?7, ?7)
@@ -601,11 +640,10 @@ pub async fn install_catalog_deck(
             });
         }
 
-        let actual_hash = compute_content_hash_from_sdeck_path(&existing_path).ok();
-        let locally_modified = actual_hash
-            .as_deref()
-            .map(|h| h != inst.installed_content_hash)
-            .unwrap_or(false);
+        let locally_modified = match compute_content_hash_from_sdeck_path(&existing_path) {
+            Ok(h) => h != inst.installed_content_hash,
+            Err(_) => true,
+        };
         if locally_modified && !force_overwrite {
             return Ok(CatalogInstallResult {
                 ok: false,
@@ -648,7 +686,7 @@ pub async fn install_catalog_deck(
         }
     }
 
-    // Tải file .sdeck qua stream có giới hạn dung lượng thực nhận
+    // Tải file .sdeck qua stream trực tiếp ra file .tmp (không buffer 500MB trên RAM) + RAII cleanup
     let host = dl_url
         .host_str()
         .ok_or_else(|| AppError::Custom("downloadUrl thiếu tên miền.".into()))?
@@ -666,42 +704,48 @@ pub async fn install_catalog_deck(
         )));
     }
 
-    let bytes = read_response_limited(resp, LIMITS_TOTAL as usize).await?;
+    let tmp_path = library_dir.join(format!("{safe_filename}.tmp"));
+    let mut tmp_guard = TmpFileGuard::new(tmp_path.clone());
+    let mut hasher = Sha256::new();
+    let mut total_written: u64 = 0;
+    {
+        let mut f = File::create(&tmp_path)?;
+        let mut stream = resp.bytes_stream();
+        while let Some(chunk_res) = stream.next().await {
+            let chunk = chunk_res
+                .map_err(|e| AppError::Custom(format!("Lỗi đọc dữ liệu mạng: {e}")))?;
+            total_written = total_written.saturating_add(chunk.len() as u64);
+            if total_written > LIMITS_TOTAL {
+                return Err(AppError::Custom(format!(
+                    "Dung lượng tải về vượt quá giới hạn cho phép ({LIMITS_TOTAL} bytes)."
+                )));
+            }
+            hasher.update(&chunk);
+            f.write_all(&chunk)?;
+        }
+        f.sync_all()?;
+    }
 
     // Xác minh sha256
-    let actual_sha = format!("{:x}", Sha256::digest(&bytes));
+    let actual_sha = format!("{:x}", hasher.finalize());
     if !actual_sha.eq_ignore_ascii_case(remote.sha256.trim()) {
         return Err(AppError::Custom(
             "Checksum SHA-256 file tải về không khớp catalog.json.".into(),
         ));
     }
 
-    // Ghi ra file .tmp
-    let tmp_path = library_dir.join(format!("{safe_filename}.tmp"));
-    {
-        let mut f = fs::File::create(&tmp_path)?;
-        f.write_all(&bytes)?;
-        f.sync_all()?;
-    }
-
-    // Xác minh cấu trúc ZIP + chống zip-bomb (LIMITS_TOTAL) qua package_store::read_package_meta
-    if let Err(e) = read_package_meta(&bytes) {
-        let _ = fs::remove_file(&tmp_path);
-        return Err(AppError::Custom(format!(
-            "File .sdeck tải về không hợp lệ hoặc vượt giới hạn giải nén: {e}"
-        )));
-    }
-
-    // Xác minh contentHash khớp với catalog.json
-    let actual_content_hash = match compute_content_hash_from_sdeck_bytes(&bytes) {
-        Ok(h) => h,
-        Err(e) => {
-            let _ = fs::remove_file(&tmp_path);
-            return Err(e);
-        }
+    // Xác minh cấu trúc ZIP + chống zip-bomb (LIMITS_ENTRIES, LIMITS_DECK_JSON, LIMITS_TOTAL) và tính contentHash
+    let (actual_content_hash, deck_json_opt) = {
+        let f = File::open(&tmp_path)?;
+        compute_content_hash_and_deck_json_from_reader(f)?
     };
+    let deck_json_text = deck_json_opt.ok_or_else(|| {
+        AppError::Custom("File .sdeck tải về thiếu deck.json.".into())
+    })?;
+    serde_json::from_str::<serde_json::Value>(deck_json_text.trim_start_matches('\u{feff}'))
+        .map_err(|e| AppError::Custom(format!("deck.json trong gói tải về không hợp lệ: {e}")))?;
+
     if !actual_content_hash.eq_ignore_ascii_case(remote.content_hash.trim()) {
-        let _ = fs::remove_file(&tmp_path);
         return Err(AppError::Custom(
             "contentHash của gói .sdeck tải về không khớp catalog.json.".into(),
         ));
@@ -724,22 +768,29 @@ pub async fn install_catalog_deck(
         fs::create_dir_all(parent)?;
     }
     fs::rename(&tmp_path, &target_path)?;
+    tmp_guard.disarm();
 
     // Đảm bảo bản ghi decks trong SQLite và gắn thư mục ảo CHỈ khi tải mới (không di chuyển khi cập nhật)
-    let _ = state.with_db(|conn| {
+    state.with_db(|conn| {
         ensure_deck_row_exists(conn, &remote, &target_path)?;
         if !is_update && !path_segments.is_empty() {
             if let Some(folder_id) = ensure_virtual_folder_path(conn, &path_segments)? {
-                let _ = DeckLocationRepository::move_deck(conn, &remote.id, Some(&folder_id));
+                DeckLocationRepository::move_deck(conn, &remote.id, Some(&folder_id))?;
             }
         }
         Ok(())
-    });
+    })?;
 
     let rel_path = target_path
         .strip_prefix(&library_dir)
         .map(|p| p.to_string_lossy().replace('\\', "/"))
         .unwrap_or_else(|_| safe_filename.clone());
+
+    let was_outdated = store
+        .decks
+        .get(&remote.id)
+        .map(|prev| prev.repo_id == repo.id && prev.installed_content_hash != actual_content_hash)
+        .unwrap_or(false);
 
     store.decks.insert(
         remote.id.clone(),
@@ -755,6 +806,11 @@ pub async fn install_catalog_deck(
             updated_at: remote.updated_at.clone(),
         },
     );
+    if was_outdated {
+        if let Some(cache) = store.repos_cache.get_mut(&repo.id) {
+            cache.last_update_count = cache.last_update_count.saturating_sub(1);
+        }
+    }
     save_installed_store(&installed_path, &store)?;
 
     Ok(CatalogInstallResult {
@@ -1421,5 +1477,163 @@ mod tests {
         assert_eq!(res3.reason.as_deref(), Some("other_repo_source"));
 
         let _ = fs::remove_dir_all(&root);
+    }
+
+    #[tokio::test]
+    async fn rejects_u64_overflow_and_zero_schema_version() {
+        let routes = Arc::new(Mutex::new(HashMap::new()));
+        routes.lock().unwrap().insert(
+            "/overflow.json".to_string(),
+            MockRoute {
+                status: 200,
+                headers: vec![("Content-Type".into(), "application/json".into())],
+                body: serde_json::to_vec(&json!({
+                    "schemaVersion": 4294967297u64,
+                    "repo": { "id": "r", "name": "R" },
+                    "decks": []
+                }))
+                .unwrap(),
+            },
+        );
+        routes.lock().unwrap().insert(
+            "/zero.json".to_string(),
+            MockRoute {
+                status: 200,
+                headers: vec![("Content-Type".into(), "application/json".into())],
+                body: serde_json::to_vec(&json!({
+                    "schemaVersion": 0,
+                    "repo": { "id": "r", "name": "R" },
+                    "decks": []
+                }))
+                .unwrap(),
+            },
+        );
+        let (base, _) = start_mock_server(routes).await;
+        assert!(validate_and_fetch_repo(&format!("{base}/overflow.json"), true)
+            .await
+            .is_err());
+        assert!(validate_and_fetch_repo(&format!("{base}/zero.json"), true)
+            .await
+            .is_err());
+    }
+
+    #[tokio::test]
+    async fn reuses_case_insensitive_virtual_folder_and_handles_same_filename_diff_id() {
+        let (state, root) = make_test_state("case-folder");
+        // Pre-create uppercase PTIT / LSD
+        let (ptit_id, lsd_id) = state
+            .with_db(|conn| {
+                let ptit = FolderRepository::create_folder(conn, "PTIT", None)?;
+                let lsd = FolderRepository::create_folder(conn, "LSD", Some(&ptit.id))?;
+                Ok((ptit.id, lsd.id))
+            })
+            .unwrap();
+
+        // Pre-place an untracked file with SAME filename but DIFFERENT meta.id already in SQLite
+        let (old_bytes, _, _) = make_test_sdeck(
+            "old-different-id",
+            "Old Deck",
+            r#"[{"id":"o1","type":"card","front":"Old","back":"Old"}]"#,
+        );
+        let old_path = state.get_active_library_dir().join("same-name.sdeck");
+        fs::write(&old_path, &old_bytes).unwrap();
+        state
+            .with_db(|conn| {
+                conn.execute(
+                    "INSERT INTO decks (id, file_path, title, kind, lang, version, created_at, updated_at) VALUES ('old-different-id', ?1, 'Old', 'quiz', 'vi', 1, 1, 1)",
+                    params![old_path.to_string_lossy().to_string()],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+
+        let (new_bytes, new_sha, new_hash) = make_test_sdeck(
+            "new-catalog-id",
+            "New Catalog Deck",
+            r#"[{"id":"n1","type":"card","front":"New","back":"New"}]"#,
+        );
+        let routes = Arc::new(Mutex::new(HashMap::new()));
+        let (base, _) = start_mock_server(Arc::clone(&routes)).await;
+        routes.lock().unwrap().insert(
+            "/catalog.json".into(),
+            MockRoute {
+                status: 200,
+                headers: vec![],
+                body: serde_json::to_vec(&json!({
+                    "schemaVersion": 1,
+                    "repo": { "id": "r1", "name": "R1" },
+                    "decks": [{
+                        "id": "new-catalog-id",
+                        "path": "ptit/lsd",
+                        "filename": "same-name.sdeck",
+                        "title": "New Catalog Deck",
+                        "contentHash": new_hash,
+                        "sha256": new_sha,
+                        "size": new_bytes.len(),
+                        "downloadUrl": format!("{base}/same-name.sdeck")
+                    }]
+                }))
+                .unwrap(),
+            },
+        );
+        routes.lock().unwrap().insert(
+            "/same-name.sdeck".into(),
+            MockRoute {
+                status: 200,
+                headers: vec![],
+                body: new_bytes,
+            },
+        );
+
+        save_settings(
+            &state.paths.settings_file,
+            &json!({
+                "disabledBuiltinRepos": ["official-question-bank-01"],
+                "catalogRepos": [{
+                    "id": "r1",
+                    "name": "R1",
+                    "catalogUrl": format!("{base}/catalog.json"),
+                    "enabled": true
+                }]
+            }),
+        )
+        .unwrap();
+
+        let res = install_catalog_deck(&state, "r1", "new-catalog-id", true)
+            .await
+            .unwrap();
+        assert!(res.ok);
+
+        state
+            .with_db(|conn| {
+                let tree = FolderRepository::get_folder_tree(conn)?;
+                assert_eq!(tree.len(), 1);
+                assert_eq!(tree[0].id, ptit_id);
+                let loc = DeckLocationRepository::get_primary_location(conn, "new-catalog-id")?
+                    .expect("deck must be placed in existing PTIT/LSD folder");
+                assert_eq!(loc.folder_id.as_deref(), Some(lsd_id.as_str()));
+                Ok(())
+            })
+            .unwrap();
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn rejects_zip_with_too_many_entries_in_content_hash() {
+        let mut cursor = Cursor::new(Vec::new());
+        {
+            let mut w = ZipWriter::new(&mut cursor);
+            let opts = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
+            w.start_file("deck.json", opts).unwrap();
+            w.write_all(b"{}").unwrap();
+            for i in 0..5005 {
+                w.start_file(format!("img/f{i}.png"), opts).unwrap();
+                w.write_all(b"x").unwrap();
+            }
+            w.finish().unwrap();
+        }
+        let err = compute_content_hash_from_sdeck_bytes(&cursor.into_inner()).unwrap_err();
+        assert!(err.to_string().contains("giới hạn") || err.to_string().contains("entries"));
     }
 }

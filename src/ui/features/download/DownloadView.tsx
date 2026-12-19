@@ -231,6 +231,19 @@ export function DownloadView() {
           </div>
         </div>
 
+        {/* Offline banner when stale decks are still displayed */}
+        {offline && decks.length > 0 && (
+          <div className="flex items-center justify-between gap-3 rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-[12px] text-[var(--text-secondary)]">
+            <span className="inline-flex items-center gap-2">
+              <CloudOff className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+              Đang ngoại tuyến — hiển thị danh sách từ lần quét trước.
+            </span>
+            <Button variant="secondary" size="sm" onClick={() => void fetchAll(true)}>
+              Thử lại
+            </Button>
+          </div>
+        )}
+
         {/* Per-repo error banners (when at least one repo failed while others may still work) */}
         {!offline && repoErrors.length > 0 && (
           <div className="space-y-1.5">

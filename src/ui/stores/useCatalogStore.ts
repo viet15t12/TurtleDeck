@@ -40,7 +40,12 @@ interface CatalogState {
   addRepo: (url: string, name?: string) => Promise<{ ok: boolean; error?: string }>;
   removeRepo: (repoId: string) => Promise<void>;
   toggleRepo: (repoId: string, enabled: boolean) => Promise<void>;
-  installDeck: (repoId: string, deckId: string, forceOverwrite?: boolean) => Promise<boolean>;
+  installDeck: (
+    repoId: string,
+    deckId: string,
+    forceOverwrite?: boolean,
+    opts?: { skipRefresh?: boolean }
+  ) => Promise<boolean>;
   installSelected: () => Promise<void>;
   updateAll: () => Promise<void>;
   resolveConflict: (confirm: boolean) => Promise<void>;
@@ -84,12 +89,30 @@ export const useCatalogStore = create<CatalogState>((set, get) => ({
         set({ loading: false, offline: true, loadedOnce: true });
         return;
       }
+      if (res.offline) {
+        // Giữ nguyên danh sách & badge đã tải trước đó khi làm mới lúc offline
+        set({
+          repos: Array.isArray(res.repos) && res.repos.length > 0 ? res.repos : get().repos,
+          repoErrors: Array.isArray(res.repoErrors) ? res.repoErrors : [],
+          offline: true,
+          loading: false,
+          loadedOnce: true,
+        });
+        return;
+      }
+      const nextDecks = Array.isArray(res.decks) ? res.decks : [];
+      const validKeys = new Set(nextDecks.map((d) => deckSelectionKey(d.repoId, d.id)));
+      const prunedSelected: Record<string, boolean> = {};
+      for (const k of Object.keys(get().selectedKeys)) {
+        if (validKeys.has(k)) prunedSelected[k] = true;
+      }
       set({
         repos: Array.isArray(res.repos) ? res.repos : [],
-        decks: Array.isArray(res.decks) ? res.decks : [],
+        decks: nextDecks,
         repoErrors: Array.isArray(res.repoErrors) ? res.repoErrors : [],
         updateCount: typeof res.updateCount === 'number' ? res.updateCount : 0,
-        offline: Boolean(res.offline),
+        offline: false,
+        selectedKeys: prunedSelected,
         loading: false,
         loadedOnce: true,
       });
@@ -144,7 +167,7 @@ export const useCatalogStore = create<CatalogState>((set, get) => ({
     await get().fetchAll(false);
   },
 
-  installDeck: async (repoId, deckId, forceOverwrite = false) => {
+  installDeck: async (repoId, deckId, forceOverwrite = false, opts) => {
     if (!isTauriRuntime()) return false;
     const key = deckSelectionKey(repoId, deckId);
     set((s) => ({ installingKeys: { ...s.installingKeys, [key]: true } }));
@@ -182,11 +205,13 @@ export const useCatalogStore = create<CatalogState>((set, get) => ({
         delete nextSel[key];
         return { selectedKeys: nextSel };
       });
-      await Promise.all([
-        get().fetchAll(false),
-        useLibraryStore.getState().scanLibrary(),
-        useFolderStore.getState().refreshAll(),
-      ]);
+      if (!opts?.skipRefresh) {
+        await Promise.all([
+          get().fetchAll(false),
+          useLibraryStore.getState().scanLibrary(),
+          useFolderStore.getState().refreshAll(),
+        ]);
+      }
       return true;
     } finally {
       set((s) => {
@@ -200,18 +225,36 @@ export const useCatalogStore = create<CatalogState>((set, get) => ({
   installSelected: async () => {
     const { selectedKeys, decks, installDeck } = get();
     const targets = decks.filter((d) => selectedKeys[deckSelectionKey(d.repoId, d.id)]);
+    let anyInstalled = false;
     for (const d of targets) {
-      await installDeck(d.repoId, d.id, false);
+      const ok = await installDeck(d.repoId, d.id, false, { skipRefresh: true });
+      if (ok) anyInstalled = true;
       if (get().pendingConflict) break;
+    }
+    if (anyInstalled) {
+      await Promise.all([
+        get().fetchAll(false),
+        useLibraryStore.getState().scanLibrary(),
+        useFolderStore.getState().refreshAll(),
+      ]);
     }
   },
 
   updateAll: async () => {
     const { decks, installDeck } = get();
     const targets = decks.filter((d) => d.status === 'update_available');
+    let anyInstalled = false;
     for (const d of targets) {
-      await installDeck(d.repoId, d.id, false);
+      const ok = await installDeck(d.repoId, d.id, false, { skipRefresh: true });
+      if (ok) anyInstalled = true;
       if (get().pendingConflict) break;
+    }
+    if (anyInstalled) {
+      await Promise.all([
+        get().fetchAll(false),
+        useLibraryStore.getState().scanLibrary(),
+        useFolderStore.getState().refreshAll(),
+      ]);
     }
   },
 
