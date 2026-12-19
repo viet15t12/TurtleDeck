@@ -2,6 +2,7 @@
 pub mod asset_protocol;
 pub mod asset_service;
 pub mod backup_service;
+pub mod catalog;
 pub mod deck_location_service;
 pub mod deck_service;
 pub mod draft_service;
