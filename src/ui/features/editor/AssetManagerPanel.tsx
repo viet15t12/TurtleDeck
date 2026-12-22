@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { unusedAssets } from '@core/deckmodel';
 import { assetUrl } from '@core/richtext.js';
 import { useEditorStore } from '@/stores/useEditorStore';
+import { confirmAction } from '@/stores/useConfirmStore';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -135,8 +136,14 @@ export function AssetManagerPanel({
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => {
-                      if (window.confirm(`Xoá ảnh "${assetPath}" khỏi gói thẻ?`)) {
+                    onClick={async () => {
+                      const ok = await confirmAction({
+                        title: 'Xoá ảnh?',
+                        description: `Xoá ảnh "${assetPath}" khỏi gói thẻ?`,
+                        confirmLabel: 'Xoá ảnh',
+                        destructive: true,
+                      });
+                      if (ok) {
                         void removeAssetByPath(assetPath);
                       }
                     }}

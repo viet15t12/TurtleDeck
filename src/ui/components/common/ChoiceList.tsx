@@ -168,6 +168,9 @@ export function ChoiceList({
                   <Kbd className="mt-[2px] h-[22px] min-w-[22px] shrink-0 text-[12px] font-semibold">
                     {idx + 1}
                   </Kbd>
+                  <span className="mt-[1px] shrink-0 font-mono text-[14px] font-semibold text-[var(--text-secondary)] select-none">
+                    {String.fromCharCode(65 + idx)}.
+                  </span>
                   <div className="min-w-0 flex-1">
                     <RichText text={getChoiceText(choice)} deckKey={deckKey} inline />
                   </div>
@@ -189,7 +192,7 @@ export function ChoiceList({
                 {!submitted && (
                   <ContextMenuItem onSelect={() => onSelect(idx)}>
                     <MousePointerClick strokeWidth={1.6} />
-                    <span>Chọn đáp án {idx + 1}</span>
+                    <span>Chọn đáp án {String.fromCharCode(65 + idx)} ({idx + 1})</span>
                   </ContextMenuItem>
                 )}
                 <ContextMenuItem onSelect={() => void copyChoice(choice)}>

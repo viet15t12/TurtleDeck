@@ -11,6 +11,7 @@ import {
 import { useLibraryStore } from '@/stores/useLibraryStore';
 import { useRouterStore } from '@/stores/useRouterStore';
 import { useEditorStore } from '@/stores/useEditorStore';
+import { confirmAction } from '@/stores/useConfirmStore';
 import { VisualEditor } from '@/features/editor/VisualEditor';
 import { JsonEditorPane } from '@/features/editor/JsonEditorPane';
 import { Button } from '@/components/ui/button';
@@ -95,9 +96,15 @@ export function DeckEditor({ uid }: { uid: number }) {
     );
   }
 
-  const handleBack = () => {
+  const handleBack = async () => {
     if (dirty) {
-      const ok = window.confirm('Bạn có thay đổi chưa lưu. Rời khỏi trình soạn thảo?');
+      const ok = await confirmAction({
+        title: 'Rời khỏi trình soạn thảo?',
+        description:
+          'Bạn có thay đổi chưa lưu. Nếu rời khỏi bây giờ, các thay đổi này sẽ bị mất.',
+        confirmLabel: 'Rời khỏi',
+        destructive: true,
+      });
       if (!ok) return;
     }
     navigate({ name: 'deck', uid });

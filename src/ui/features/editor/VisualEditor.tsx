@@ -13,6 +13,7 @@ import {
 import type { DeckItem } from '@core/types';
 import { detectItemType, itemTypeLabel } from '@core/deckkinds';
 import { useEditorStore } from '@/stores/useEditorStore';
+import { confirmAction } from '@/stores/useConfirmStore';
 import { RichText } from '@/components/common/RichText';
 import { HighlightTextarea } from '@/features/editor/HighlightTextarea';
 import { Button } from '@/components/ui/button';
@@ -173,9 +174,18 @@ export function VisualEditor() {
                     </button>
                     <button
                       type="button"
-                      onClick={(e) => {
+                      onClick={async (e) => {
                         e.stopPropagation();
-                        deleteItemById(item.id);
+                        const summary = getItemSummary(item);
+                        const shortSummary =
+                          summary.length > 90 ? `${summary.slice(0, 87)}…` : summary;
+                        const ok = await confirmAction({
+                          title: 'Xoá câu hỏi này?',
+                          description: `Bạn có chắc muốn xoá câu #${realIdx + 1}: "${shortSummary}"?`,
+                          confirmLabel: 'Xoá câu hỏi',
+                          destructive: true,
+                        });
+                        if (ok) deleteItemById(item.id);
                       }}
                       title="Xoá"
                       className="p-0.5 text-[var(--text-tertiary)] hover:text-[var(--danger)] cursor-pointer"

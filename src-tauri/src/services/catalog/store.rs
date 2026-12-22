@@ -107,7 +107,9 @@ pub fn backup_existing_sdeck(
     max_per_deck: usize,
 ) -> AppResult<PathBuf> {
     if !src.exists() {
-        return Err(AppError::Custom("File nguồn để sao lưu không tồn tại.".into()));
+        return Err(AppError::Custom(
+            "File nguồn để sao lưu không tồn tại.".into(),
+        ));
     }
     fs::create_dir_all(backups_dir)?;
 

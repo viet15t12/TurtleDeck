@@ -71,8 +71,9 @@ fn build_http_client(expected_host: String, allow_localhost: bool) -> AppResult<
             return attempt.error("Vượt quá giới hạn 3 lần chuyển hướng (redirect).");
         }
         if !is_allowed_host_and_scheme(attempt.url(), &expected_host, allow_localhost) {
-            return attempt
-                .error("Chuyển hướng (redirect) sang tên miền khác hoặc không dùng HTTPS bị từ chối.");
+            return attempt.error(
+                "Chuyển hướng (redirect) sang tên miền khác hoặc không dùng HTTPS bị từ chối.",
+            );
         }
         attempt.follow()
     });
@@ -85,15 +86,12 @@ fn build_http_client(expected_host: String, allow_localhost: bool) -> AppResult<
         .map_err(|e| AppError::Custom(format!("Không thể khởi tạo HTTP client: {e}")))
 }
 
-async fn read_response_limited(
-    resp: reqwest::Response,
-    max_bytes: usize,
-) -> AppResult<Vec<u8>> {
+async fn read_response_limited(resp: reqwest::Response, max_bytes: usize) -> AppResult<Vec<u8>> {
     let mut out = Vec::new();
     let mut stream = resp.bytes_stream();
     while let Some(chunk_res) = stream.next().await {
-        let chunk = chunk_res
-            .map_err(|e| AppError::Custom(format!("Lỗi đọc dữ liệu mạng: {e}")))?;
+        let chunk =
+            chunk_res.map_err(|e| AppError::Custom(format!("Lỗi đọc dữ liệu mạng: {e}")))?;
         if out.len().saturating_add(chunk.len()) > max_bytes {
             return Err(AppError::Custom(format!(
                 "Dung lượng tải về vượt quá giới hạn cho phép ({max_bytes} bytes)."
@@ -120,7 +118,9 @@ fn parse_and_validate_catalog(bytes: &[u8]) -> AppResult<RemoteCatalog> {
         .and_then(|v| v.as_u64())
         .ok_or_else(|| AppError::Custom("catalog.json thiếu trường schemaVersion.".into()))?;
     if schema_version == 0 {
-        return Err(AppError::Custom("catalog.json có schemaVersion không hợp lệ (0).".into()));
+        return Err(AppError::Custom(
+            "catalog.json có schemaVersion không hợp lệ (0).".into(),
+        ));
     }
     if schema_version > SUPPORTED_CATALOG_SCHEMA_VERSION as u64 {
         return Err(AppError::Custom(format!(
@@ -197,9 +197,9 @@ pub async fn validate_and_fetch_repo(
 ) -> AppResult<RemoteCatalog> {
     match fetch_remote_catalog(catalog_url, None, allow_localhost).await? {
         FetchCatalogOutcome::Fetched { catalog, .. } => Ok(catalog),
-        FetchCatalogOutcome::NotModified => {
-            Err(AppError::Custom("Phản hồi 304 bất ngờ khi kiểm tra repo.".into()))
-        }
+        FetchCatalogOutcome::NotModified => Err(AppError::Custom(
+            "Phản hồi 304 bất ngờ khi kiểm tra repo.".into(),
+        )),
     }
 }
 
@@ -413,8 +413,7 @@ pub async fn check_updates_background(state: &AppState) -> AppResult<CatalogUpda
     }
 
     let repos = list_configured_repos(&state.paths.settings_file);
-    let enabled_repos: Vec<CatalogRepoConfig> =
-        repos.into_iter().filter(|r| r.enabled).collect();
+    let enabled_repos: Vec<CatalogRepoConfig> = repos.into_iter().filter(|r| r.enabled).collect();
     if enabled_repos.is_empty() {
         return Ok(CatalogUpdateCheckResult {
             ok: true,
@@ -446,10 +445,7 @@ pub async fn check_updates_background(state: &AppState) -> AppResult<CatalogUpda
         }
 
         any_attempted = true;
-        let cached_etag = store
-            .repos_cache
-            .get(&repo.id)
-            .and_then(|c| c.etag.clone());
+        let cached_etag = store.repos_cache.get(&repo.id).and_then(|c| c.etag.clone());
         let prev_count = store
             .repos_cache
             .get(&repo.id)
@@ -477,12 +473,11 @@ pub async fn check_updates_background(state: &AppState) -> AppResult<CatalogUpda
                 let mut repo_updates = 0usize;
                 for remote in &catalog.decks {
                     if let Some(inst) = store.decks.get_mut(&remote.id) {
-                        if inst.repo_id == repo.id {
-                            if resolve_installed_file_path(&library_dir, inst, id_map).is_some()
-                                && inst.installed_content_hash != remote.content_hash
-                            {
-                                repo_updates += 1;
-                            }
+                        if inst.repo_id == repo.id
+                            && resolve_installed_file_path(&library_dir, inst, id_map).is_some()
+                            && inst.installed_content_hash != remote.content_hash
+                        {
+                            repo_updates += 1;
                         }
                     }
                 }
@@ -556,11 +551,7 @@ fn ensure_deck_row_exists(
         "qa" | "quiz" | "vocab" => deck.kind.as_str(),
         _ => "quiz",
     };
-    let lang = deck
-        .lang
-        .first()
-        .map(|s| s.as_str())
-        .unwrap_or("vi");
+    let lang = deck.lang.first().map(|s| s.as_str()).unwrap_or("vi");
     // Tránh lỗi UNIQUE(file_path) nếu ghi đè file cùng tên nhưng khác meta.id
     conn.execute(
         "UPDATE decks SET file_path = NULL WHERE file_path = ?1 AND id <> ?2",
@@ -712,8 +703,8 @@ pub async fn install_catalog_deck(
         let mut f = File::create(&tmp_path)?;
         let mut stream = resp.bytes_stream();
         while let Some(chunk_res) = stream.next().await {
-            let chunk = chunk_res
-                .map_err(|e| AppError::Custom(format!("Lỗi đọc dữ liệu mạng: {e}")))?;
+            let chunk =
+                chunk_res.map_err(|e| AppError::Custom(format!("Lỗi đọc dữ liệu mạng: {e}")))?;
             total_written = total_written.saturating_add(chunk.len() as u64);
             if total_written > LIMITS_TOTAL {
                 return Err(AppError::Custom(format!(
@@ -739,9 +730,8 @@ pub async fn install_catalog_deck(
         let f = File::open(&tmp_path)?;
         compute_content_hash_and_deck_json_from_reader(f)?
     };
-    let deck_json_text = deck_json_opt.ok_or_else(|| {
-        AppError::Custom("File .sdeck tải về thiếu deck.json.".into())
-    })?;
+    let deck_json_text = deck_json_opt
+        .ok_or_else(|| AppError::Custom("File .sdeck tải về thiếu deck.json.".into()))?;
     serde_json::from_str::<serde_json::Value>(deck_json_text.trim_start_matches('\u{feff}'))
         .map_err(|e| AppError::Custom(format!("deck.json trong gói tải về không hợp lệ: {e}")))?;
 
@@ -1509,9 +1499,11 @@ mod tests {
             },
         );
         let (base, _) = start_mock_server(routes).await;
-        assert!(validate_and_fetch_repo(&format!("{base}/overflow.json"), true)
-            .await
-            .is_err());
+        assert!(
+            validate_and_fetch_repo(&format!("{base}/overflow.json"), true)
+                .await
+                .is_err()
+        );
         assert!(validate_and_fetch_repo(&format!("{base}/zero.json"), true)
             .await
             .is_err());

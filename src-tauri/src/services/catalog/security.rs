@@ -47,7 +47,9 @@ fn github_pages_catalog_url(owner: &str, repo: &str) -> AppResult<String> {
 pub fn normalize_repo_url(input: &str, allow_localhost: bool) -> AppResult<String> {
     let trimmed = input.trim();
     if trimmed.is_empty() {
-        return Err(AppError::Custom("Vui lòng nhập URL hoặc owner/repo.".into()));
+        return Err(AppError::Custom(
+            "Vui lòng nhập URL hoặc owner/repo.".into(),
+        ));
     }
 
     // Dạng SSH git@github.com:owner/repo.git
@@ -86,7 +88,9 @@ pub fn normalize_repo_url(input: &str, allow_localhost: bool) -> AppResult<Strin
             if segs.len() >= 2 {
                 return github_pages_catalog_url(segs[0], segs[1]);
             }
-            return Err(AppError::Custom("Link GitHub cần có dạng github.com/owner/repo.".into()));
+            return Err(AppError::Custom(
+                "Link GitHub cần có dạng github.com/owner/repo.".into(),
+            ));
         }
 
         return Ok(parsed.to_string());
@@ -153,7 +157,9 @@ pub fn sanitize_virtual_path(path: &str) -> AppResult<Vec<String>> {
         return Ok(Vec::new());
     }
     if trimmed.contains('\\') {
-        return Err(AppError::Custom("Đường dẫn nhóm không được chứa '\\'.".into()));
+        return Err(AppError::Custom(
+            "Đường dẫn nhóm không được chứa '\\'.".into(),
+        ));
     }
     let mut segments = Vec::new();
     for seg in trimmed.split('/') {
@@ -184,8 +190,11 @@ mod tests {
             "https://quocviet15t12.github.io/question_bank_01/catalog.json"
         );
         assert_eq!(
-            normalize_repo_url("https://github.com/quocviet15t12/question_bank_01.git", false)
-                .unwrap(),
+            normalize_repo_url(
+                "https://github.com/quocviet15t12/question_bank_01.git",
+                false
+            )
+            .unwrap(),
             "https://quocviet15t12.github.io/question_bank_01/catalog.json"
         );
         assert_eq!(
@@ -224,7 +233,10 @@ mod tests {
         assert!(sanitize_filename("sub/a.sdeck").is_err());
         assert!(sanitize_filename("foo.zip").is_err());
 
-        assert_eq!(sanitize_virtual_path("ptit/lsd").unwrap(), vec!["ptit", "lsd"]);
+        assert_eq!(
+            sanitize_virtual_path("ptit/lsd").unwrap(),
+            vec!["ptit", "lsd"]
+        );
         assert_eq!(sanitize_virtual_path("").unwrap(), Vec::<String>::new());
         assert!(sanitize_virtual_path("../etc").is_err());
         assert!(sanitize_virtual_path("a/b/c/d/e/f").is_err());

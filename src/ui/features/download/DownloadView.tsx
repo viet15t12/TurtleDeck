@@ -17,6 +17,7 @@ import type { CatalogDeckStatus } from '@core/types';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { deckSelectionKey, useCatalogStore } from '@/stores/useCatalogStore';
+import { confirmAction } from '@/stores/useConfirmStore';
 import { DeckCatalogCard } from './DeckCatalogCard';
 import { AddRepoDialog } from './AddRepoDialog';
 import { ConflictConfirmDialog } from './ConflictConfirmDialog';
@@ -182,8 +183,14 @@ export function DownloadView() {
                 {!repo.builtin && (
                   <button
                     type="button"
-                    onClick={() => {
-                      if (window.confirm(`Xóa kho "${repo.name}" khỏi danh sách?`)) {
+                    onClick={async () => {
+                      const ok = await confirmAction({
+                        title: 'Xoá kho câu hỏi?',
+                        description: `Xoá kho "${repo.name}" khỏi danh sách?`,
+                        confirmLabel: 'Xoá kho',
+                        destructive: true,
+                      });
+                      if (ok) {
                         if (activeFilter) setRepoFilter(null);
                         void removeRepo(repo.id);
                       }

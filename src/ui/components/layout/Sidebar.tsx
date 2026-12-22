@@ -24,6 +24,7 @@ import { useFolderStore } from '@/stores/useFolderStore';
 import { useLibraryStore } from '@/stores/useLibraryStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { useCatalogStore } from '@/stores/useCatalogStore';
+import { confirmAction } from '@/stores/useConfirmStore';
 import { useAllDeckStats } from '@/hooks/useDeckStats';
 import { Kbd } from '@/components/common/Kbd';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -78,9 +79,12 @@ function FolderTreeItem({ node, depth = 0 }: { node: Folder; depth?: number }) {
   };
 
   const handleDelete = async () => {
-    const ok = window.confirm(
-      `Xoá thư mục "${node.name}"?\nCác bộ thẻ bên trong sẽ được chuyển ra Thư mục gốc (không xoá file).`
-    );
+    const ok = await confirmAction({
+      title: 'Xoá thư mục?',
+      description: `Xoá thư mục "${node.name}"?\nCác bộ thẻ bên trong sẽ được chuyển ra Thư mục gốc (không xoá file).`,
+      confirmLabel: 'Xoá thư mục',
+      destructive: true,
+    });
     if (!ok) return;
     const deleted = await deleteFolder(node.id);
     if (deleted && isActive) {

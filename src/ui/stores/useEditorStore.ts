@@ -26,6 +26,7 @@ interface EditorState {
   path: string | null;
   deck: Deck | null;
   jsonText: string;
+  savedJsonText: string;
   mode: EditorMode;
   selectedItemId: string | null;
   dirty: boolean;
@@ -62,6 +63,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   path: null,
   deck: null,
   jsonText: '',
+  savedJsonText: '',
   mode: 'visual',
   selectedItemId: null,
   dirty: false,
@@ -84,6 +86,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       path: entry.path ?? null,
       deck: clonedDeck,
       jsonText: text,
+      savedJsonText: text,
       mode: 'visual',
       selectedItemId: firstId,
       dirty: false,
@@ -199,7 +202,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 
-  setJsonText: (text) => set({ jsonText: text, dirty: true }),
+  setJsonText: (text) =>
+    set((s) => ({
+      jsonText: text,
+      dirty: text !== s.savedJsonText,
+    })),
 
   switchMode: (nextMode) => {
     const { mode, deck, jsonText, assets } = get();
@@ -275,7 +282,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
 
     if (!isTauriRuntime()) {
-      set({ dirty: false, deck: parsedDeck, jsonText: textToSave });
+      set({ dirty: false, deck: parsedDeck, jsonText: textToSave, savedJsonText: textToSave });
       toast.success('Đã lưu (chế độ xem trước trình duyệt)');
       return true;
     }
@@ -301,6 +308,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         path: res.path ?? get().path,
         deck: parsedDeck,
         jsonText: textToSave,
+        savedJsonText: textToSave,
       });
 
       // Sync back to useLibraryStore

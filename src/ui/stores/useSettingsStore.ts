@@ -103,6 +103,7 @@ const DEFAULT_SETTINGS: Settings = {
   decks: [],
   newCardsPerDay: DEFAULT_NEW_CARDS_PER_DAY,
   learnSteps: [...DEFAULT_LEARN_STEPS],
+  shuffleChoices: true,
   soundEffects: true,
   soundVolume: 0.8,
   theme: initial.mode,

@@ -14,6 +14,7 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { HeaderBar } from '@/components/layout/HeaderBar';
 import { CommandPalette } from '@/components/layout/CommandPalette';
 import { NewDeckDialog } from '@/features/home/NewDeckDialog';
+import { ConfirmDialogHost } from '@/components/common/ConfirmDialog';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useRouterStore } from '@/stores/useRouterStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
@@ -146,6 +147,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <CommandPalette />
       <NewDeckDialog />
+      <ConfirmDialogHost />
       <Toaster
         position="bottom-right"
         theme={resolvedTheme}

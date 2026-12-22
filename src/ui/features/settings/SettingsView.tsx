@@ -17,6 +17,7 @@ import { useSettingsStore } from '@/stores/useSettingsStore';
 import { ThemePicker } from './ThemePicker';
 import { useProgressStore } from '@/stores/useProgressStore';
 import { useLibraryStore } from '@/stores/useLibraryStore';
+import { confirmAction } from '@/stores/useConfirmStore';
 import { Button } from '@/components/ui/button';
 import { api, isTauriRuntime } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -104,7 +105,13 @@ export function SettingsView() {
 
   const handleRestoreBackup = async (name: string) => {
     if (!isTauriRuntime()) return;
-    if (!window.confirm(`Khôi phục tiến trình từ bản sao lưu "${name}"?`)) return;
+    const ok = await confirmAction({
+      title: 'Khôi phục bản sao lưu?',
+      description: `Khôi phục tiến trình từ bản sao lưu "${name}"?\nTiến trình hiện tại sẽ được thay thế bằng bản sao lưu này.`,
+      confirmLabel: 'Khôi phục',
+      destructive: true,
+    });
+    if (!ok) return;
     const res = await api.restoreBackup(name);
     if (res?.ok === false) {
       toast.error(res.error || 'Không khôi phục được bản sao lưu');
@@ -115,11 +122,14 @@ export function SettingsView() {
   };
 
   const handleResetAllProgress = async () => {
-    if (
-      !window.confirm(
-        'Bạn có chắc muốn đặt lại TOÀN BỘ tiến trình học (SRS, chuỗi ngày, ghi chú)? Hành động này không thể hoàn tác.'
-      )
-    ) {
+    const ok = await confirmAction({
+      title: 'Đặt lại toàn bộ tiến trình?',
+      description:
+        'Bạn có chắc muốn đặt lại TOÀN BỘ tiến trình học (SRS, chuỗi ngày, ghi chú)?\nHành động này không thể hoàn tác.',
+      confirmLabel: 'Đặt lại toàn bộ',
+      destructive: true,
+    });
+    if (!ok) {
       return;
     }
     const cleared = clearProgress(progress) as unknown as Progress;
@@ -222,6 +232,40 @@ export function SettingsView() {
                   onChange={(e) => setLearnStepsText(e.target.value)}
                   className="tabular-nums h-[32px] w-[140px] rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-right text-[13px] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none select-text"
                 />
+              </div>
+
+              <div className="flex items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-3">
+                <div>
+                  <div className="text-[13px] font-medium text-[var(--text-primary)]">
+                    Trộn lựa chọn
+                  </div>
+                  <div className="text-[12px] text-[var(--text-secondary)]">
+                    Tự động trộn thứ tự lựa chọn A/B/C/D cho câu trắc nghiệm (single/multi) trong chế độ học SRS. Tự giữ nguyên với câu Đúng/Sai hoặc câu có giải thích nhắc chữ cái đáp án.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={settings.shuffleChoices !== false}
+                  onClick={() =>
+                    void updateSettings({ shuffleChoices: !(settings.shuffleChoices !== false) })
+                  }
+                  className={cn(
+                    'h-[22px] w-[38px] shrink-0 rounded-full p-0.5 transition-colors cursor-pointer',
+                    settings.shuffleChoices !== false
+                      ? 'bg-[var(--accent)]'
+                      : 'bg-[var(--border-strong)]'
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'block h-[18px] w-[18px] rounded-full transition-transform',
+                      settings.shuffleChoices !== false
+                        ? 'translate-x-4 bg-[var(--accent-fg)]'
+                        : 'bg-[var(--bg)]'
+                    )}
+                  />
+                </button>
               </div>
 
               <div className="flex justify-end pt-2">

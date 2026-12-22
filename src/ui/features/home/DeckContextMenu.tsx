@@ -33,6 +33,7 @@ import {
 import { useRouterStore } from '@/stores/useRouterStore';
 import { useLibraryStore } from '@/stores/useLibraryStore';
 import { useFolderStore } from '@/stores/useFolderStore';
+import { confirmAction } from '@/stores/useConfirmStore';
 import { fileName } from '@/lib/path';
 
 function useDeckActions(entry: Entry) {
@@ -49,10 +50,13 @@ function useDeckActions(entry: Entry) {
   const kind = isOk ? kindOf(entry.deck!) : 'quiz';
   const title = entry.deck?.meta?.title || fileName(entry.path);
 
-  const handleRemove = () => {
-    const ok = window.confirm(
-      `Bạn có chắc muốn gỡ "${title}"?\nToàn bộ tiến trình học của bộ thẻ này cũng sẽ bị xoá.`
-    );
+  const handleRemove = async () => {
+    const ok = await confirmAction({
+      title: 'Gỡ bộ thẻ?',
+      description: `Bạn có chắc muốn gỡ "${title}"?\nToàn bộ tiến trình học của bộ thẻ này cũng sẽ bị xoá.`,
+      confirmLabel: 'Gỡ bộ thẻ',
+      destructive: true,
+    });
     if (ok) void removeEntry(entry.uid);
   };
 

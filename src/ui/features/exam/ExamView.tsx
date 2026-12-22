@@ -12,6 +12,7 @@ import { playSfx } from '../../../sfx.js';
 import { useLibraryStore } from '@/stores/useLibraryStore';
 import { useProgressStore } from '@/stores/useProgressStore';
 import { useRouterStore } from '@/stores/useRouterStore';
+import { confirmAction } from '@/stores/useConfirmStore';
 import { RichText } from '@/components/common/RichText';
 import { ChoiceList } from '@/components/common/ChoiceList';
 import { Button } from '@/components/ui/button';
@@ -350,15 +351,36 @@ export function ExamView({ uid, config }: { uid: number; config?: SessionConfig 
         <Button
           variant="primary"
           className="w-full"
-          onClick={() => {
-            const ok = window.confirm(
-              `Nộp bài thi? Bạn đã trả lời ${answeredCount}/${exam.questions.length} câu.`
-            );
+          onClick={async () => {
+            const ok = await confirmAction({
+              title: 'Nộp bài thi?',
+              description: `Bạn đã trả lời ${answeredCount}/${exam.questions.length} câu. Xác nhận nộp bài và chấm điểm?`,
+              confirmLabel: 'Nộp bài',
+              destructive: false,
+            });
             if (ok) finishExam(answers);
           }}
         >
           <Flag className="h-[14px] w-[14px]" strokeWidth={1.7} />
           Nộp bài thi
+        </Button>
+
+        <Button
+          variant="ghost"
+          className="w-full text-[var(--text-secondary)] hover:text-[var(--danger)]"
+          onClick={async () => {
+            const ok = await confirmAction({
+              title: 'Thoát thi thử?',
+              description:
+                'Bài thi đang làm dở sẽ không được lưu hay chấm điểm. Bạn có chắc muốn thoát?',
+              confirmLabel: 'Thoát thi thử',
+              destructive: true,
+            });
+            if (ok) navigate({ name: 'deck', uid });
+          }}
+        >
+          <ArrowLeft className="h-[14px] w-[14px]" strokeWidth={1.6} />
+          Thoát thi thử
         </Button>
       </aside>
     </div>

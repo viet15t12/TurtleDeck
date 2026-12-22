@@ -187,7 +187,11 @@ mod tests {
             files.reverse();
             let zip_bytes = make_zip(&files, 2025);
             let actual = compute_content_hash_from_sdeck_bytes(&zip_bytes).unwrap();
-            assert_eq!(actual, vec.content_hash, "mismatch for fixture {}", vec.name);
+            assert_eq!(
+                actual, vec.content_hash,
+                "mismatch for fixture {}",
+                vec.name
+            );
         }
     }
 
@@ -195,11 +199,17 @@ mod tests {
     fn ignores_zip_mtime_and_entry_order() {
         let files_a = vec![
             ("img/b.png".to_string(), b"BBB".to_vec()),
-            ("deck.json".to_string(), b"{\"meta\":{\"id\":\"x\"}}".to_vec()),
+            (
+                "deck.json".to_string(),
+                b"{\"meta\":{\"id\":\"x\"}}".to_vec(),
+            ),
             ("./img/a.png".to_string(), b"AAA".to_vec()),
         ];
         let files_b = vec![
-            ("deck.json".to_string(), b"{\"meta\":{\"id\":\"x\"}}".to_vec()),
+            (
+                "deck.json".to_string(),
+                b"{\"meta\":{\"id\":\"x\"}}".to_vec(),
+            ),
             ("img/a.png".to_string(), b"AAA".to_vec()),
             ("img/b.png".to_string(), b"BBB".to_vec()),
         ];

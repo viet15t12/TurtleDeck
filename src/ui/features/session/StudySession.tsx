@@ -14,7 +14,8 @@ import { toast } from 'sonner';
 import type { Rating, SessionConfig } from '@core/types';
 import { planSession, reinsertWrong } from '@core/planner';
 import { buildQuestion } from '@core/builder';
-import { gradeChoices, gradeText } from '@core/grader';
+import { gradeShuffledChoices, shuffleQuestionChoices } from '@core/choiceshuffle';
+import { gradeText } from '@core/grader';
 import { buildPlacedText, gradeWordOrder } from '@core/word-order';
 import { evaluateTranslation } from '@core/translate/evaluator';
 import { translateText } from '@core/translate/quick-translate';
@@ -199,6 +200,17 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
   const itemMeta = itemMetaKey ? progress.meta?.[itemMetaKey] : undefined;
   const isStarred = Boolean(itemMeta?.starred);
 
+  // Trộn thứ tự lựa chọn cho câu single/multi theo từng lần xuất hiện (index + sessionSeed).
+  // Giữ nguyên thứ tự trong suốt một lần hiển thị (kể cả sau khi nộp bài & xem giải thích).
+  const shuffledView = useMemo(() => {
+    if (!q || (q.kind !== 'single' && q.kind !== 'multi')) return null;
+    return shuffleQuestionChoices(q, {
+      enabled: settings.shuffleChoices !== false,
+    });
+    // Chỉ trộn lại khi sang lần xuất hiện mới (index), phiên mới (sessionSeed), đổi câu hoặc đổi cài đặt
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, sessionSeed, q?.id, q?.kind, settings.shuffleChoices]);
+
   useEffect(() => {
     setNoteDraft(itemMeta?.note || '');
   }, [itemMetaKey, itemMeta?.note]);
@@ -279,11 +291,15 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
 
       if (q.kind === 'single') {
         if (singleChoice === null) return;
-        const g = gradeChoices([singleChoice], (q.answers as number[]) || []);
+        const g = shuffledView
+          ? gradeShuffledChoices([singleChoice], shuffledView.originalAnswers, shuffledView.order)
+          : gradeShuffledChoices([singleChoice], (q.answers as number[]) || [], (q.choices || []).map((_, i) => i));
         finalizeSubmission(g);
       } else if (q.kind === 'multi') {
         if (multiChoices.length === 0) return;
-        const g = gradeChoices(multiChoices, (q.answers as number[]) || []);
+        const g = shuffledView
+          ? gradeShuffledChoices(multiChoices, shuffledView.originalAnswers, shuffledView.order)
+          : gradeShuffledChoices(multiChoices, (q.answers as number[]) || [], (q.choices || []).map((_, i) => i));
         finalizeSubmission(g);
       } else if (q.kind === 'fill' || q.kind === 'command' || q.kind === 'listen') {
         if (!textInput.trim()) return;
@@ -321,19 +337,22 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
         finalizeSubmission({ ok: rating !== RATING.AGAIN }, rating as Rating);
       }
     },
-    [q, submitted, singleChoice, multiChoices, textInput, placedWordIds, finalizeSubmission]
+    [q, submitted, singleChoice, multiChoices, shuffledView, textInput, placedWordIds, finalizeSubmission]
   );
 
   const handleCopy = useCallback(async () => {
     if (!q) return;
-    const text = formatQuestionForCopy(q, { includeAnswer: submitted });
+    const questionForCopy = shuffledView
+      ? { ...q, choices: shuffledView.choices, answers: shuffledView.displayAnswers }
+      : q;
+    const text = formatQuestionForCopy(questionForCopy, { includeAnswer: submitted });
     try {
       await navigator.clipboard.writeText(text);
       toast.success('Đã sao chép câu hỏi');
     } catch {
       toast.error('Không sao chép được vào clipboard');
     }
-  }, [q, submitted]);
+  }, [q, submitted, shuffledView]);
 
   const handleTranslate = useCallback(async () => {
     if (!q || translating) return;
@@ -704,7 +723,7 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
           {/* Answer Controls by Question Kind */}
           {(q.kind === 'single' || q.kind === 'multi') && q.choices && (
             <ChoiceList
-              choices={q.choices}
+              choices={shuffledView ? shuffledView.choices : q.choices}
               deckKey={deckKey}
               multiple={q.kind === 'multi'}
               selectedIndices={
@@ -714,7 +733,9 @@ export function StudySession({ uid, config }: { uid: number; config?: SessionCon
                     : []
                   : multiChoices
               }
-              correctIndices={(q.answers as number[]) || []}
+              correctIndices={
+                shuffledView ? shuffledView.displayAnswers : ((q.answers as number[]) || [])
+              }
               submitted={submitted}
               onCopyQuestion={() => void handleCopy()}
               onSelect={(idx) => {

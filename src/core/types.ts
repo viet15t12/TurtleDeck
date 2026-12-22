@@ -70,6 +70,8 @@ export interface Settings {
   decks: string[];
   newCardsPerDay: number;
   learnSteps: number[];
+  /** Trộn thứ tự lựa chọn A/B/C/D cho câu single/multi trong chế độ học SRS (mặc định bật). */
+  shuffleChoices?: boolean;
   ttsLang?: string;
   ttsVoiceName?: string;
   soundEffects?: boolean;
