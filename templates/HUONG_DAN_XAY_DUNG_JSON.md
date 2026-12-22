@@ -337,6 +337,15 @@ Dạng bài dịch câu tiếng Việt sang tiếng Anh bắt buộc dùng từ 
 
 ### Markdown & LaTeX
 - Hỗ trợ Markdown chuẩn (`**đậm**`, `*nghiêng*`, `` `code` ``, danh sách, xuống dòng `\n`).
+- **Tô nổi từ khóa (Highlight 3 màu cố định):** dùng được trong câu hỏi, đáp án, giải thích (tự cân chỉnh tương phản trên cả 16 theme sáng/tối):
+  - **Xanh lá (mặc định):** `==từ khóa==` *(cũng nhận `==g:từ khóa==` hoặc `==green:từ khóa==`)*
+  - **Vàng:** `==y:từ khóa==` *(hoặc `==yellow:từ khóa==`)*
+  - **Đỏ:** `==r:từ khóa==` *(hoặc `==red:từ khóa==`)*
+  - Ví dụ trong JSON: `"Chọn câu lệnh ==r:không== xóa dữ liệu khi chạy với ==$HOME== và ==y:quyền root=="`
+  - Lưu ý cú pháp:
+    - Không để khoảng trắng ngay sau `==` mở (hoặc sau `prefix:`) và ngay trước `==` đóng; nội dung nằm trên 1 dòng (không chứa `\n`).
+    - Hỗ trợ lồng định dạng inline (vd `==**đậm**==`, `` ==chú ý `a == b`== ``) và tương thích biến shell (`==$HOME==`, `==${PATH}==`, `==$?==`).
+    - Khi nhắc trực tiếp toán tử `==` trong ngoặc/nháy (vd `(==)` hay `"=="`), hãy bọc trong backtick `` `==` `` để tránh bị nhận nhầm thành highlight.
 - Công thức toán học KaTeX:
   - Trong dòng: `$a^2 + b^2 = c^2$`
   - Khối riêng: `$$\lim_{x \to 0} \frac{\sin x}{x} = 1$$`

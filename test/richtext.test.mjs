@@ -90,3 +90,84 @@ test('renderMarkdown và renderInlineMarkdown xuất HTML an toàn', () => {
   const inline = renderInlineMarkdown('*Chữ nghiêng*', 'deck-1');
   assert.match(inline, /<em>Chữ nghiêng<\/em>/);
 });
+
+test('highlight: hỗ trợ 3 màu cố định, mặc định xanh lá, giữa câu và nhiều cụm trên 1 dòng', () => {
+  const rich = makeRich('deck-1');
+
+  assert.match(rich.inline('==xanh=='), /<mark class="hl hl-green">xanh<\/mark>/);
+  assert.match(rich.inline('==g:xanh=='), /<mark class="hl hl-green">xanh<\/mark>/);
+  assert.match(rich.inline('==green:xanh=='), /<mark class="hl hl-green">xanh<\/mark>/);
+  assert.match(rich.inline('==y:vàng=='), /<mark class="hl hl-yellow">vàng<\/mark>/);
+  assert.match(rich.inline('==yellow:vàng=='), /<mark class="hl hl-yellow">vàng<\/mark>/);
+  assert.match(rich.inline('==r:đỏ=='), /<mark class="hl hl-red">đỏ<\/mark>/);
+  assert.match(rich.inline('==red:đỏ=='), /<mark class="hl hl-red">đỏ<\/mark>/);
+  assert.match(rich.inline('==R:ĐỎ=='), /<mark class="hl hl-red">ĐỎ<\/mark>/);
+
+  const multi = rich.html('Chọn ==một== và ==y:hai== và ==r:ba== nhất.');
+  assert.match(multi, /Chọn <mark class="hl hl-green">một<\/mark> và <mark class="hl hl-yellow">hai<\/mark> và <mark class="hl hl-red">ba<\/mark> nhất\./);
+});
+
+test('highlight: hỗ trợ markdown lồng bên trong và dấu == ở giữa nội dung', () => {
+  const rich = makeRich('deck-1');
+
+  assert.match(rich.inline('==**đậm**=='), /<mark class="hl hl-green"><strong>đậm<\/strong><\/mark>/);
+  assert.match(rich.inline('==a == b=='), /<mark class="hl hl-green">a == b<\/mark>/);
+  assert.match(rich.inline('==chú ý `a == b` nhé=='), /<mark class="hl hl-green">chú ý <code>a == b<\/code> nhé<\/mark>/);
+});
+
+test('highlight: tương thích biến shell có $ và công thức LaTeX', () => {
+  const rich = makeRich('deck-1');
+
+  const shell1 = rich.inline('==$HOME== khác gì $PATH');
+  assert.match(shell1, /<mark class="hl hl-green">\$HOME<\/mark> khác gì \$PATH/);
+
+  const shell2 = rich.inline('==$HOME== và ==$PATH==');
+  assert.match(shell2, /<mark class="hl hl-green">\$HOME<\/mark> và <mark class="hl hl-green">\$PATH<\/mark>/);
+
+  const shell3 = rich.inline('==$HOME== và ==${PATH}==');
+  assert.match(shell3, /<mark class="hl hl-green">\$HOME<\/mark> và <mark class="hl hl-green">\$\{PATH\}<\/mark>/);
+
+  const shell4 = rich.inline('==$HOME== và ==$?==');
+  assert.match(shell4, /<mark class="hl hl-green">\$HOME<\/mark> và <mark class="hl hl-green">\$\?<\/mark>/);
+
+  const shell5 = rich.inline('==$HOME== khác gì "$(pwd)"');
+  assert.match(shell5, /<mark class="hl hl-green">\$HOME<\/mark> khác gì (&quot;|")\$\(pwd\)(&quot;|")/);
+
+  const mathInside = rich.inline('==$a == b$==');
+  assert.match(mathInside, /<mark class="hl hl-green"><span class="katex">/);
+});
+
+test('highlight: không nhận nhầm so sánh ==, biểu thức, base64, code span hay LaTeX', () => {
+  const rich = makeRich('deck-1');
+
+  for (const sample of [
+    'Khi a == b và c == d thì sao?',
+    'a==b && c==d',
+    '==x `==',
+    '==x `==`',
+    '==x $a==b$',
+    'Chuỗi base64 YWJj== kết thúc',
+    '`==not highlighted==`',
+    '== không khớp vì có dấu cách ==',
+  ]) {
+    const out = rich.html(sample);
+    assert.doesNotMatch(out, /<mark\b/, `Không được highlight: ${sample}`);
+  }
+});
+
+test('toPlain: gỡ cú pháp highlight nhưng giữ nguyên == trong code và văn bản thường', () => {
+  assert.equal(toPlain('Chọn ==r:không== đúng và ==xanh=='), 'Chọn không đúng và xanh');
+  assert.equal(toPlain('==y:lưu ý== khi dùng ==$HOME== khác gì $PATH'), 'lưu ý khi dùng $HOME khác gì $PATH');
+  assert.equal(toPlain('==$HOME== và ==${PATH}=='), '$HOME và ${PATH}');
+  assert.equal(toPlain('==$HOME== và ==$?=='), '$HOME và $?');
+  assert.equal(toPlain('==$HOME== khác gì "$(pwd)"'), '$HOME khác gì "$(pwd)"');
+  assert.equal(toPlain('Khi a == b và c == d'), 'Khi a == b và c == d');
+  assert.equal(toPlain('Chạy `if (a==b || c==d)` nhé'), 'Chạy if (a==b || c==d) nhé');
+  assert.equal(toPlain('```\nif (a==b || c==d)\n```\nChọn ==r:đúng=='), 'if (a==b || c==d) Chọn đúng');
+  // Các biến thể fenced code & inline code nhiều dòng chuẩn CommonMark
+  assert.equal(toPlain('   ```js\nif (a == b) { "==x==" }\n   ```'), 'js if (a == b) { "==x==" }');
+  assert.equal(toPlain('~~~\nif (a == b) { "==x==" }\n~~~'), 'if (a == b) { "==x==" }');
+  assert.equal(toPlain('````md\n```\n==keep==\n```\n````'), 'md ==keep==');
+  assert.equal(toPlain('```js\n// unclosed\n==keep=='), 'js // unclosed ==keep==');
+  assert.equal(toPlain('Inline `a\n==keep==` end'), 'Inline a ==keep== end');
+});

@@ -66,4 +66,37 @@
   --c-ok: var(--success);
   --c-ok-hover: color-mix(in srgb, var(--success) 86%, var(--text));
   --c-ok-soft: color-mix(in srgb, var(--success) 14%, transparent);
+  /* ── Highlight từ khóa (mặc định nhóm tối; pha đặc trên --surface để ổn định tương phản) ── */
+  --hl-green-bg: color-mix(in srgb, var(--success) 20%, var(--surface));
+  --hl-green-fg: color-mix(in srgb, var(--success) 38%, var(--text));
+  --hl-green-border: color-mix(in srgb, var(--success) 42%, var(--surface));
+
+  --hl-yellow-bg: color-mix(in srgb, var(--warning) 20%, var(--surface));
+  --hl-yellow-fg: color-mix(in srgb, var(--warning) 38%, var(--text));
+  --hl-yellow-border: color-mix(in srgb, var(--warning) 42%, var(--surface));
+
+  --hl-red-bg: color-mix(in srgb, var(--danger) 20%, var(--surface));
+  --hl-red-fg: color-mix(in srgb, var(--danger) 38%, var(--text));
+  --hl-red-border: color-mix(in srgb, var(--danger) 42%, var(--surface));
+}
+
+/* Nhóm theme sáng: nền pastel rõ hơn + chữ pha đậm để sắc nét */
+[data-theme="light"],
+[data-theme="paper-hc"],
+[data-theme="sepia-paper"],
+[data-theme="sakura-dawn"],
+[data-theme="lavender-haze"],
+[data-theme="mint-paper"],
+[data-theme="eink-gray"] {
+  --hl-green-bg: color-mix(in srgb, var(--success) 18%, var(--surface));
+  --hl-green-fg: color-mix(in srgb, var(--success) 28%, var(--text));
+  --hl-green-border: color-mix(in srgb, var(--success) 38%, var(--surface));
+
+  --hl-yellow-bg: color-mix(in srgb, var(--warning) 22%, var(--surface));
+  --hl-yellow-fg: color-mix(in srgb, var(--warning) 24%, var(--text));
+  --hl-yellow-border: color-mix(in srgb, var(--warning) 42%, var(--surface));
+
+  --hl-red-bg: color-mix(in srgb, var(--danger) 16%, var(--surface));
+  --hl-red-fg: color-mix(in srgb, var(--danger) 28%, var(--text));
+  --hl-red-border: color-mix(in srgb, var(--danger) 38%, var(--surface));
 }

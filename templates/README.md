@@ -209,7 +209,12 @@ Thích hợp cho danh sách từ vựng ngoại ngữ đầy đủ phiên âm, t
 > 3. `answer` của câu điền từ (`fill`, `command`) là **mảng chuỗi** các đáp án được chấp nhận (ví dụ `["Hà Nội", "Ha Noi"]`).
 > 4. Câu dịch có từ gợi ý (`translate`): yêu cầu `vi` (câu tiếng Việt), `keyword` (từ neo), `answers` (mảng các câu tiếng Anh chấp nhận được). Tham khảo tệp mẫu chuyên biệt: [`templates/sample-translate.json`](./sample-translate.json).
 > 5. Câu sắp xếp từ (`word-order`): yêu cầu `answer` (mảng từng từ theo đúng thứ tự, dấu câu dính liền từ cuối), có thể kèm `prompt_vi` (gợi ý tiếng Việt), `distractors` (mảng từ gây nhiễu), `alt_answers` (mảng các đáp án thay thế). Tham khảo tệp mẫu: [`templates/sample-word-order.json`](./sample-word-order.json).
-> 6. **Hỗ trợ đa ngôn ngữ (Multilingual / formatVersion 2):**
+> 6. **Tô nổi từ khóa (Highlight 3 màu cố định):** hỗ trợ trong câu hỏi/nội dung Markdown với 3 màu cố định:
+>    - Xanh lá (mặc định): `==từ khóa==` (hoặc `==g:...==`, `==green:...==`)
+>    - Vàng: `==y:từ khóa==` (hoặc `==yellow:...==`)
+>    - Đỏ: `==r:từ khóa==` (hoặc `==red:...==`)
+>    - Không có khoảng trắng ngay cạnh dấu `==`, nằm trên 1 dòng; khi nhắc trực tiếp toán tử `==` nên bọc trong backtick `` `==` ``.
+> 7. **Hỗ trợ đa ngôn ngữ (Multilingual / formatVersion 2):**
 >    - `meta.lang` có thể là chuỗi (vd `"vi"`) hoặc mảng (vd `["en", "vi"]`). Ngôn ngữ đầu tiên trong mảng là ngôn ngữ chính (primary).
 >    - Mỗi item có thể thêm trường `translations` với key là mã ngôn ngữ phụ, chứa các trường ghi đè dịch nghĩa (`question`, `choices`, `explanation`, `front`, `back`, `answerDisplay`, `answer`...).
 >    - Loại câu hỏi `translate` là ngôn ngữ-trung-lập, không áp dụng `translations`, luôn xuất hiện trong mọi lựa chọn ngôn ngữ.

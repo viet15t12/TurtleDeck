@@ -190,4 +190,27 @@
   border: 1px solid var(--border-subtle);
   margin: 0.5rem 0;
 }
+.rich-text mark.hl {
+  padding: 0.05em 0.32em;
+  border-radius: 4px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.rich-text mark.hl-green {
+  background: var(--hl-green-bg);
+  color: var(--hl-green-fg);
+  border-color: var(--hl-green-border);
+}
+.rich-text mark.hl-yellow {
+  background: var(--hl-yellow-bg);
+  color: var(--hl-yellow-fg);
+  border-color: var(--hl-yellow-border);
+}
+.rich-text mark.hl-red {
+  background: var(--hl-red-bg);
+  color: var(--hl-red-fg);
+  border-color: var(--hl-red-border);
+}
 

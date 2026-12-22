@@ -14,6 +14,7 @@ import type { DeckItem } from '@core/types';
 import { detectItemType, itemTypeLabel } from '@core/deckkinds';
 import { useEditorStore } from '@/stores/useEditorStore';
 import { RichText } from '@/components/common/RichText';
+import { HighlightTextarea } from '@/features/editor/HighlightTextarea';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -240,17 +241,12 @@ export function VisualEditor() {
             {/* Single / Multi */}
             {(selectedType === 'single' || selectedType === 'multi') && (
               <>
-                <div className="space-y-1">
-                  <label className="block text-[11.5px] font-medium text-[var(--text-secondary)]">
-                    Câu hỏi (hỗ trợ Markdown & LaTeX `$...$`)
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={String(selected.question || '')}
-                    onChange={(e) => updateItemFields(selected.id, { question: e.target.value })}
-                    className="w-full rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-[13px] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none select-text"
-                  />
-                </div>
+                <HighlightTextarea
+                  label="Câu hỏi (Markdown, LaTeX $...$, tô nổi ==xanh== / ==y:vàng== / ==r:đỏ==)"
+                  rows={3}
+                  value={String(selected.question || '')}
+                  onChange={(val) => updateItemFields(selected.id, { question: val })}
+                />
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
@@ -333,17 +329,12 @@ export function VisualEditor() {
             {/* Fill / Command */}
             {(selectedType === 'fill' || selectedType === 'command') && (
               <>
-                <div className="space-y-1">
-                  <label className="block text-[11.5px] font-medium text-[var(--text-secondary)]">
-                    Câu hỏi
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={String(selected.question || '')}
-                    onChange={(e) => updateItemFields(selected.id, { question: e.target.value })}
-                    className="w-full rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-[13px] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none select-text"
-                  />
-                </div>
+                <HighlightTextarea
+                  label="Câu hỏi"
+                  rows={3}
+                  value={String(selected.question || '')}
+                  onChange={(val) => updateItemFields(selected.id, { question: val })}
+                />
                 <div className="space-y-1">
                   <label className="block text-[11.5px] font-medium text-[var(--text-secondary)]">
                     Đáp án chấp nhận (mỗi dòng 1 đáp án)
@@ -371,17 +362,12 @@ export function VisualEditor() {
             {/* Card (Q&A) */}
             {selectedType === 'card' && (
               <>
-                <div className="space-y-1">
-                  <label className="block text-[11.5px] font-medium text-[var(--text-secondary)]">
-                    Mặt trước (Front)
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={String(selected.front || '')}
-                    onChange={(e) => updateItemFields(selected.id, { front: e.target.value })}
-                    className="w-full rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-[13px] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none select-text"
-                  />
-                </div>
+                <HighlightTextarea
+                  label="Mặt trước (Front)"
+                  rows={3}
+                  value={String(selected.front || '')}
+                  onChange={(val) => updateItemFields(selected.id, { front: val })}
+                />
                 <div className="space-y-1">
                   <label className="block text-[11.5px] font-medium text-[var(--text-secondary)]">
                     Mặt sau (Back)
@@ -449,17 +435,12 @@ export function VisualEditor() {
             {/* Word-order */}
             {selectedType === 'word-order' && (
               <>
-                <div className="space-y-1">
-                  <label className="block text-[11.5px] font-medium text-[var(--text-secondary)]">
-                    Yêu cầu / Câu gợi ý
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={String(selected.question || '')}
-                    onChange={(e) => updateItemFields(selected.id, { question: e.target.value })}
-                    className="w-full rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-[13px] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none select-text"
-                  />
-                </div>
+                <HighlightTextarea
+                  label="Yêu cầu / Câu gợi ý"
+                  rows={2}
+                  value={String(selected.question || '')}
+                  onChange={(val) => updateItemFields(selected.id, { question: val })}
+                />
                 <div className="space-y-1">
                   <label className="block text-[11.5px] font-medium text-[var(--text-secondary)]">
                     Câu đáp án đúng (các từ cách nhau bởi dấu cách)
@@ -483,17 +464,12 @@ export function VisualEditor() {
             {/* Translate */}
             {selectedType === 'translate' && (
               <>
-                <div className="space-y-1">
-                  <label className="block text-[11.5px] font-medium text-[var(--text-secondary)]">
-                    Câu gốc (Tiếng Việt / Nguồn)
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={String(selected.vi || '')}
-                    onChange={(e) => updateItemFields(selected.id, { vi: e.target.value })}
-                    className="w-full rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-[13px] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none select-text"
-                  />
-                </div>
+                <HighlightTextarea
+                  label="Câu gốc (Tiếng Việt / Nguồn)"
+                  rows={2}
+                  value={String(selected.vi || '')}
+                  onChange={(val) => updateItemFields(selected.id, { vi: val })}
+                />
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <label className="block text-[11.5px] font-medium text-[var(--text-secondary)]">
